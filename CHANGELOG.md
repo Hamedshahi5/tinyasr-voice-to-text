@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [1.2.0] — 2026-12-29
+
+### Changed
+- Removed the now-redundant tools hub and “Tools” button: the root link opens
+  voice-to-text directly (308 to `/voice/`, preserving `?ui=`/`?lang=`), and
+  old `/voice/` links keep working.
+- Cleaner mobile UX (app version 6): compact app bar with the interface-language
+  selector beside the title, full-width record/file actions, pause/cancel only
+  while recording, level meter/timer only while recording, and an active state
+  on the sticky quick menu.
+- HTML is served `no-cache` and the offline cache was bumped to v6 so updates
+  reach users without stale hub pages.
+
 ## [1.1.0] — 2026-12-29
 
 ### Changed

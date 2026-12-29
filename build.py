@@ -59,31 +59,17 @@ def main() -> None:
     assert "__WORKER_SRC__" not in voice
     assert "__HELPER_SRC__" not in voice
 
-    back = (
-        '<a id="hub-back" href="../" style="position:fixed;top:12px;'
-        "inset-inline-start:12px;z-index:99;background:rgba(22,34,58,.92);"
-        "border:1px solid #26365a;color:#f6d488;border-radius:999px;"
-        "padding:6px 14px;font:700 14px system-ui,Tahoma,sans-serif;"
-        'text-decoration:none">🏠 ابزارها</a>'
-    )
-    assert "</body>" in voice
-    voice = voice.replace("</body>", back + "</body>", 1)
+    assert "hub-back" not in voice
 
-    hub = (ROOT / "src/hub.html").read_text(encoding="utf-8")
     worker_src = (ROOT / "src/worker.js").read_text(encoding="utf-8")
-    worker = worker_src.replace(
-        "__HUB_JSON__", json.dumps(hub, ensure_ascii=False)
-    ).replace("__VOICE_JSON__", json.dumps(voice, ensure_ascii=False))
-    assert "__HUB_JSON__" not in worker and "__VOICE_JSON__" not in worker
+    worker = worker_src.replace("__VOICE_JSON__", json.dumps(voice, ensure_ascii=False))
+    assert "__VOICE_JSON__" not in worker
 
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     (dist / "index.html").write_text(voice, encoding="utf-8")
     (dist / "worker.js").write_text(worker, encoding="utf-8")
-    print(
-        f"hub {len(hub.encode())}B voice {len(voice.encode())}B "
-        f"worker {len(worker.encode())}B"
-    )
+    print(f"voice {len(voice.encode())}B worker {len(worker.encode())}B")
 
 
 if __name__ == "__main__":

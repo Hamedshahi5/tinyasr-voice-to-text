@@ -1,6 +1,5 @@
-// Hamed tools Worker: hub + TinyASR voice-to-text.
+// TinyASR voice-to-text Worker (single-tool app; /voice/ kept for old links).
 // Voice recognition runs on the visitor's device (TinyASR WebAssembly).
-const HUB_PAGE = __HUB_JSON__;
 const VOICE_PAGE = __VOICE_JSON__;
 
 const VOICE_MANIFEST = JSON.stringify({
@@ -10,7 +9,7 @@ const VOICE_MANIFEST = JSON.stringify({
 });
 const VOICE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0b1220"/><rect x="216" y="70" width="80" height="190" rx="40" fill="#e8b64c"/><path d="M150 230a106 106 0 0 0 212 0" fill="none" stroke="#f3f6fc" stroke-width="34" stroke-linecap="round"/><path d="M256 336v76M190 442h132" stroke="#f3f6fc" stroke-width="34" stroke-linecap="round"/></svg>`;
 const VOICE_SW = `
-const CACHE = "hamed-tools-voice-v5";
+const CACHE = "hamed-tools-voice-v6";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "manifest.webmanifest", "icon.svg"])).then(() => self.skipWaiting()));
 });
@@ -83,7 +82,7 @@ function voiceHeaders(extra) {
 function html(body, headers) {
   return new Response(body, { headers: Object.assign({
     "Content-Type": "text/html; charset=utf-8",
-    "Cache-Control": "public, max-age=300",
+    "Cache-Control": "no-cache",
   }, headers || {}) });
 }
 function json(data, status = 200) {
@@ -127,9 +126,12 @@ export default {
       return new Response("method not allowed", { status: 405, headers: baseHeaders() });
     }
 
-    if (path === "/" || path === "/index.html") return html(HUB_PAGE, baseHeaders());
+    if (path === "/" || path === "/index.html") {
+      const target = new URL("/voice/", url); target.search = url.search;
+      return Response.redirect(target, 308);
+    }
     if (path === "/health") {
-      return json({ ok: true, app: "hamed-tools-fa", version: 5, uiLanguages: ["fa","en","ar","tr","ru"],
+      return json({ ok: true, app: "hamed-tools-fa", version: 6, uiLanguages: ["fa","en","ar","tr","ru"],
         tools: { voice: "/voice/" } });
     }
     if (path === "/voice") return Response.redirect(new URL("/voice/", url), 308);
@@ -149,7 +151,7 @@ export default {
         "Service-Worker-Allowed": "/voice/" }) });
     }
     if (path === "/voice/health") {
-      return json({ ok: true, app: "tinyasr-fa", version: 5, uiLanguages: ["fa","en","ar","tr","ru"], engine: "TinyASR WebAssembly on-device", models: ["fa","en-fa","ar","tr-az","hi-mr-ur","ku","en-ru-uk","en-es-it-pt","fr-de","id-ms","uz","tg","tk","zh","ja","ko"] });
+      return json({ ok: true, app: "tinyasr-fa", version: 6, uiLanguages: ["fa","en","ar","tr","ru"], engine: "TinyASR WebAssembly on-device", models: ["fa","en-fa","ar","tr-az","hi-mr-ur","ku","en-ru-uk","en-es-it-pt","fr-de","id-ms","uz","tg","tk","zh","ja","ko"] });
     }
     if (path.startsWith("/voice/")) {
       const assetPath = path.slice("/voice/".length);

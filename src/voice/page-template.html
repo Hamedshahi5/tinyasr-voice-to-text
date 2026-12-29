@@ -18,21 +18,24 @@
 html,body{margin:0;padding:0}
 body{background:radial-gradient(120% 90% at 50% 0%,#1a2a4d 0%,var(--bg) 55%);color:var(--text);
   font:16px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100dvh}
-main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-header{text-align:center;margin:8px 0 18px}
-.logo{font-size:44px;line-height:1}
-h1{font-size:24px;margin:8px 0 4px;font-weight:800}
-.sub{color:var(--muted);font-size:14px;margin:0}
-.pill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:5px 14px;border:1px solid var(--line);
-  border-radius:999px;background:rgba(22,34,58,.7);font-size:13px;color:var(--muted)}
+main{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom))}
+header{margin:2px 0 14px}
+.appbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-text{min-width:0}
+.logo{font-size:30px;line-height:1;width:54px;height:54px;flex:none;display:grid;place-items:center;border:1px solid rgba(232,182,76,.45);border-radius:17px;background:linear-gradient(145deg,rgba(232,182,76,.22),rgba(22,34,58,.72));box-shadow:0 10px 26px rgba(0,0,0,.2)}
+h1{font-size:25px;line-height:1.25;margin:0;font-weight:900;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:12.5px;line-height:1.65;margin:2px 0 0}
+.pill{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);
+  border-radius:999px;background:rgba(22,34,58,.62);font-size:12.5px;color:var(--muted);min-height:36px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
 .dot.ok{background:var(--green)} .dot.err{background:var(--red)} .dot.live{background:var(--red);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.uirow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
-.uirow label{font-weight:700;font-size:14px}
-.uirow select{padding:8px 12px;border-radius:999px}
+.uirow{display:flex;align-items:center;justify-content:flex-end}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.uirow select{max-width:132px;padding:8px 30px 8px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:rgba(22,34,58,.78)}
 .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
-  border-radius:var(--radius);padding:18px;margin-bottom:14px}
+  border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 14px 36px rgba(0,0,0,.16);scroll-margin-top:82px}
 #dl{margin-bottom:14px}
 #dl .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
 .bar{height:10px;background:#0a1120;border:1px solid var(--line);border-radius:999px;overflow:hidden}
@@ -48,7 +51,7 @@ button:disabled,label.file.disabled{opacity:.45;pointer-events:none}
 #mic.on{background:linear-gradient(180deg,#f07373,var(--red));color:#fff;border-color:var(--red);box-shadow:0 8px 24px rgba(224,82,82,.3)}
 label.file input{display:none}
 #timer{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;min-height:24px;margin-top:10px}
-#out{background:#0a1120;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:180px;max-height:46dvh;
+#out{background:#0a1120;border:1px solid var(--line);border-radius:16px;padding:16px;min-height:132px;max-height:46dvh;
   overflow-y:auto;font-size:18px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
 #out .empty{color:var(--muted);font-size:15px}
 #out .tail{color:var(--muted)}
@@ -130,16 +133,26 @@ details.card.group>.group-body{padding:0 18px 18px}
 .primary-actions{margin-top:12px}
 .model-row{display:grid;grid-template-columns:1fr;gap:10px}
 @media (max-width:420px){.quicknav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px}.quicknav a{font-size:12.5px;padding:9px 2px}}
+[hidden]{display:none!important}
+#filebtn{grid-column:1/-1;min-height:52px}
+.primary-actions:has(#pause:not([hidden])) #filebtn{display:none}
+#pause,#cancel-rec{min-height:52px}
+#meter,#timer{display:none}
+#convert-card:has(#pause:not([hidden])) #meter{display:block}
+#convert-card:has(#pause:not([hidden])) #timer{display:block}
+.quicknav a.active{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a05;border-color:var(--gold)}
+body.light .logo{background:linear-gradient(145deg,#fff4d6,#eef3fa)}
+body.light .pill,body.light .uirow select{background:rgba(255,255,255,.78)}
+#model-info{direction:ltr;unicode-bidi:isolate}
+@media (max-width:380px){.logo{width:48px;height:48px;font-size:27px}h1{font-size:22px}.sub{font-size:11.5px}.uirow select{max-width:112px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div class="logo">🎙️</div>
-    <h1 id="h1">ویس به متن</h1>
-    <p class="sub" id="sub">مدل واقعی TinyASR روی خود گوشی‌ت اجرا می‌شه؛<br>صدات از دستگاه بیرون نمی‌ره 🔒</p>
-    <div class="uirow"><label for="ui-lang" id="ui-lang-label">🌐 زبان رابط</label><select id="ui-lang" aria-label="زبان رابط"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></div>
+  <header class="appbar">
+    <div class="brand"><div class="logo" aria-hidden="true">🎙️</div><div class="brand-text"><h1 id="h1">ویس به متن</h1><p class="sub" id="sub">مدل واقعی TinyASR روی خود گوشی‌ت اجرا می‌شه؛<br>صدات از دستگاه بیرون نمی‌ره 🔒</p></div></div>
+    <div class="uirow"><label class="sr-only" for="ui-lang" id="ui-lang-label">🌐 زبان رابط</label><select id="ui-lang" aria-label="زبان رابط"><option value="fa">🌐 فارسی</option><option value="en">🌐 English</option><option value="ar">🌐 العربية</option><option value="tr">🌐 Türkçe</option><option value="ru">🌐 Русский</option></select></div>
     <div class="pill"><span class="dot" id="dot"></span><span id="status">در حال آماده‌سازی…</span></div>
   </header>
 
@@ -355,8 +368,7 @@ fa: {
   historyEmpty:"هنوز تبدیلی ذخیره نشده؛ متن‌های تمام‌شده فقط روی همین دستگاه می‌مونن.",
   exportHistory:"⬇️ خروجی تاریخچه", importHistory:"⬆️ واردکردن تاریخچه", clearHistory:"🗑️ پاک‌کردن تاریخچه",
   note:"<b>چطور کار می‌کنه؟</b> مدل هر زبان فقط بار اول دانلود می‌شه؛ بعد از اون، تبدیل صدا به متن کاملاً روی گوشی خودت انجام می‌شه و هیچ ویس یا فایلی به سرور فرستاده نمی‌شه. برای نتیجه بهتر، نزدیک میکروفون و در محیط ساکت صحبت کن. اسم‌ها و کلمه‌های شبیه به هم رو حتماً بازبینی کن. میانبرها: Ctrl+Enter ضبط/پایان، Ctrl+S خروجی متن.",
-  footer:"ساخته‌شده با <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (متن‌باز، GPL-3.0) · پردازش روی دستگاه با WebAssembly",
-  hubBack:"🏠 ابزارها", navConvert:"🎙️ تبدیل", navText:"📝 متن", navHistory:"🕘 تاریخچه", navSettings:"⚙️ تنظیمات",
+  footer:"ساخته‌شده با <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (متن‌باز، GPL-3.0) · پردازش روی دستگاه با WebAssembly", navConvert:"🎙️ تبدیل", navText:"📝 متن", navHistory:"🕘 تاریخچه", navSettings:"⚙️ تنظیمات",
   convertTitle:"🎙️ تبدیل صدا", convertKicker:"ضبط یا فایل", modelGroup:"🧠 مدل زبان", textTitle:"📝 متن تبدیل‌شده", textKicker:"کپی، ویرایش، خروجی",
   editGroup:"✏️ ویرایش و مرتب‌سازی", exportGroup:"⬇️ خروجی و دانلود", historyTools:"مدیریت تاریخچه", appearanceGroup:"ظاهر و متن",
   conversionGroup:"تبدیل و صدا", deviceGroup:"دستگاه و آفلاین", helpTitle:"ℹ️ راهنما و حریم خصوصی",
@@ -423,8 +435,7 @@ en: {
   historyEmpty:"No conversions saved yet; finished transcripts stay only on this device.",
   exportHistory:"⬇️ Export history", importHistory:"⬆️ Import history", clearHistory:"🗑️ Clear history",
   note:"<b>How does it work?</b> Each language model downloads only the first time; after that, speech-to-text runs entirely on your phone and no voice or file is sent to a server. For best results, speak close to the microphone in a quiet place. Always review names and similar-sounding words. Shortcuts: Ctrl+Enter record/stop, Ctrl+S export text.",
-  footer:"Built with <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (open source, GPL-3.0) · On-device processing with WebAssembly",
-  hubBack:"🏠 Tools", navConvert:"🎙️ Convert", navText:"📝 Text", navHistory:"🕘 History", navSettings:"⚙️ Settings",
+  footer:"Built with <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (open source, GPL-3.0) · On-device processing with WebAssembly", navConvert:"🎙️ Convert", navText:"📝 Text", navHistory:"🕘 History", navSettings:"⚙️ Settings",
   convertTitle:"🎙️ Convert audio", convertKicker:"Record or file", modelGroup:"🧠 Language model", textTitle:"📝 Transcript", textKicker:"Copy, edit, export",
   editGroup:"✏️ Edit and clean up", exportGroup:"⬇️ Export and download", historyTools:"Manage history", appearanceGroup:"Appearance and text",
   conversionGroup:"Conversion and audio", deviceGroup:"Device and offline", helpTitle:"ℹ️ Help and privacy",
@@ -491,8 +502,7 @@ ar: {
   historyEmpty:"لم تُحفظ أي تحويلات بعد؛ تبقى النصوص المنتهية على هذا الجهاز فقط.",
   exportHistory:"⬇️ تصدير السجل", importHistory:"⬆️ استيراد السجل", clearHistory:"🗑️ مسح السجل",
   note:"<b>كيف يعمل؟</b> يُنزَّل نموذج كل لغة في المرة الأولى فقط؛ وبعد ذلك يتم تحويل الصوت إلى نص بالكامل على هاتفك ولا يُرسل أي صوت أو ملف إلى خادم. للحصول على أفضل نتيجة، تحدث قرب الميكروفون في مكان هادئ. راجع دائمًا الأسماء والكلمات المتشابهة. الاختصارات: Ctrl+Enter للتسجيل/الإنهاء، Ctrl+S لتصدير النص.",
-  footer:"صُنع باستخدام <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (مفتوح المصدر، GPL-3.0) · معالجة على الجهاز بواسطة WebAssembly",
-  hubBack:"🏠 الأدوات", navConvert:"🎙️ التحويل", navText:"📝 النص", navHistory:"🕘 السجل", navSettings:"⚙️ الإعدادات",
+  footer:"صُنع باستخدام <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (مفتوح المصدر، GPL-3.0) · معالجة على الجهاز بواسطة WebAssembly", navConvert:"🎙️ التحويل", navText:"📝 النص", navHistory:"🕘 السجل", navSettings:"⚙️ الإعدادات",
   convertTitle:"🎙️ تحويل الصوت", convertKicker:"تسجيل أو ملف", modelGroup:"🧠 نموذج اللغة", textTitle:"📝 النص المحوَّل", textKicker:"نسخ، تحرير، تصدير",
   editGroup:"✏️ التحرير والتنسيق", exportGroup:"⬇️ التصدير والتنزيل", historyTools:"إدارة السجل", appearanceGroup:"المظهر والنص",
   conversionGroup:"التحويل والصوت", deviceGroup:"الجهاز ودون اتصال", helpTitle:"ℹ️ المساعدة والخصوصية",
@@ -559,8 +569,7 @@ tr: {
   historyEmpty:"Henüz kayıtlı dönüştürme yok; biten metinler yalnızca bu cihazda kalır.",
   exportHistory:"⬇️ Geçmişi dışa aktar", importHistory:"⬆️ Geçmişi içe aktar", clearHistory:"🗑️ Geçmişi temizle",
   note:"<b>Nasıl çalışır?</b> Her dilin modeli yalnızca ilk sefer indirilir; sonra sesten metne çevirme tamamen telefonunda yapılır ve hiçbir ses ya da dosya sunucuya gönderilmez. En iyi sonuç için mikrofona yakın, sessiz bir ortamda konuş. İsimleri ve benzer kelimeleri mutlaka kontrol et. Kısayollar: Ctrl+Enter kayıt/bitir, Ctrl+S metni dışa aktar.",
-  footer:"<a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> ile yapıldı (açık kaynak, GPL-3.0) · WebAssembly ile cihazda işleme",
-  hubBack:"🏠 Araçlar", navConvert:"🎙️ Dönüştür", navText:"📝 Metin", navHistory:"🕘 Geçmiş", navSettings:"⚙️ Ayarlar",
+  footer:"<a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> ile yapıldı (açık kaynak, GPL-3.0) · WebAssembly ile cihazda işleme", navConvert:"🎙️ Dönüştür", navText:"📝 Metin", navHistory:"🕘 Geçmiş", navSettings:"⚙️ Ayarlar",
   convertTitle:"🎙️ Sesi dönüştür", convertKicker:"Kayıt veya dosya", modelGroup:"🧠 Dil modeli", textTitle:"📝 Dönüştürülen metin", textKicker:"Kopyala, düzenle, dışa aktar",
   editGroup:"✏️ Düzenleme", exportGroup:"⬇️ Dışa aktarma ve indirme", historyTools:"Geçmişi yönet", appearanceGroup:"Görünüm ve metin",
   conversionGroup:"Dönüştürme ve ses", deviceGroup:"Cihaz ve çevrimdışı", helpTitle:"ℹ️ Yardım ve gizlilik",
@@ -627,8 +636,7 @@ ru: {
   historyEmpty:"Сохранённых преобразований пока нет; готовые тексты остаются только на этом устройстве.",
   exportHistory:"⬇️ Экспорт истории", importHistory:"⬆️ Импорт истории", clearHistory:"🗑️ Очистить историю",
   note:"<b>Как это работает?</b> Модель каждого языка скачивается только в первый раз; затем преобразование речи в текст выполняется полностью на вашем телефоне, и никакой голос или файл не отправляется на сервер. Для лучшего результата говорите близко к микрофону в тихом месте. Обязательно проверяйте имена и похожие слова. Сочетания: Ctrl+Enter запись/стоп, Ctrl+S экспорт текста.",
-  footer:"Сделано с помощью <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (открытый исходный код, GPL-3.0) · Обработка на устройстве через WebAssembly",
-  hubBack:"🏠 Инструменты", navConvert:"🎙️ Преобразовать", navText:"📝 Текст", navHistory:"🕘 История", navSettings:"⚙️ Настройки",
+  footer:"Сделано с помощью <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (открытый исходный код, GPL-3.0) · Обработка на устройстве через WebAssembly", navConvert:"🎙️ Преобразовать", navText:"📝 Текст", navHistory:"🕘 История", navSettings:"⚙️ Настройки",
   convertTitle:"🎙️ Преобразовать звук", convertKicker:"Запись или файл", modelGroup:"🧠 Языковая модель", textTitle:"📝 Преобразованный текст", textKicker:"Копирование, правка, экспорт",
   editGroup:"✏️ Редактирование", exportGroup:"⬇️ Экспорт и загрузка", historyTools:"Управление историей", appearanceGroup:"Оформление и текст",
   conversionGroup:"Преобразование и звук", deviceGroup:"Устройство и офлайн", helpTitle:"ℹ️ Справка и конфиденциальность",
@@ -742,8 +750,6 @@ function applyUiLang(lang, save = true) {
   $("mic").textContent = recording ? t("micStop") : t("micStart");
   $("pause").textContent = recording && recording.pausedAt ? t("resume") : t("pause");
   $("edit").textContent = $("editor").hidden ? t("edit") : t("editDone");
-  const back = $("hub-back");
-  if (back) { back.textContent = t("hubBack"); back.href = "../?ui=" + lang; }
   updateModelButton(); show(); renderHistory(); renderQueue(); renderSegments();
   updateDiagnostics(); renderStorage();
   if (statusRender) statusRender();
@@ -1414,10 +1420,21 @@ $("dictionary").oninput = () => { settings.dictionary = $("dictionary").value; s
 $("theme").onchange = () => { settings.theme = $("theme").value; saveSettings(); applySettings(); };
 $("lang").onchange = () => setLanguage($("lang").value);
 $("ui-lang").onchange = () => applyUiLang($("ui-lang").value);
-document.querySelectorAll(".quicknav a").forEach(a => a.addEventListener("click", () => {
+const navLinks = [...document.querySelectorAll(".quicknav a")];
+navLinks.forEach(a => a.addEventListener("click", () => {
   const target = document.querySelector(a.getAttribute("href"));
   if (target && target.tagName === "DETAILS") target.open = true;
+  navLinks.forEach(x => x.classList.toggle("active", x === a));
 }));
+if ("IntersectionObserver" in window) {
+  const navById = new Map(navLinks.map(a => [a.getAttribute("href").slice(1), a]));
+  const navObserver = new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (visible) navLinks.forEach(a => a.classList.toggle("active", a === navById.get(visible.target.id)));
+  }, { rootMargin: "-18% 0px -62% 0px", threshold: [0, .15, .4] });
+  navById.forEach((_, id) => { const el = $(id); if (el) navObserver.observe(el); });
+}
+if (navLinks[0]) navLinks[0].classList.add("active");
 $("history-search").oninput = renderHistory;
 $("export-history").onclick = () => download("tinyasr-history.json",
   JSON.stringify(loadHistory(), null, 2), "application/json;charset=utf-8");
@@ -1486,7 +1503,6 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && (recording || busyFile)) keepAwake(true);
 });
 applySettings(); applyUiLang(uiLang, false); setLanguage(currentLang, false);
-// The hub back-link is injected after this script by hamed-tools build.py;
 // re-apply once the full document is parsed so it gets translated too.
 document.addEventListener("DOMContentLoaded", () => applyUiLang(uiLang, false));
 try {

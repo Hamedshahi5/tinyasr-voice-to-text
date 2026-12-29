@@ -51,7 +51,7 @@ The real [TinyASR](https://github.com/dkaraush/tinyasr) engine runs with **WebAs
 | 📴 **Offline PWA** | Installable app; engine and models cached on the device |
 | 📱 **Telegram Mini App** | Ready/expand integration and haptics, mobile-first design |
 | ⚡ **Multi-threaded WASM** | Cross-origin isolation unlocks up to 4 threads when the browser supports it |
-| 🗂️ **Categorized UI** | Sticky quick menu (Convert · Text · History · Settings) and collapsible groups keep the page uncluttered |
+| 🗂️ **Categorized UI** | Compact app bar, sticky quick menu with active state (Convert · Text · History · Settings) and collapsible groups keep the page uncluttered; the root link opens the tool directly |
 | 🎨 **Polished UI** | Light/dark/auto theme, keyboard shortcuts, diagnostics and wake lock |
 
 ## 🌍 Languages
