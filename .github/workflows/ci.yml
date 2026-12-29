@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build + route tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build Worker (downloads pinned TinyASR upstream page)
+        run: python3 build.py
+      - name: Run tests
+        run: node test/test.mjs
+      - name: Check README assets exist
+        run: |
+          test -f assets/banner.svg
+          test -f assets/preview.svg
+          test -f assets/architecture.svg
+          test -f LICENSE
+          test -f NOTICE.md
