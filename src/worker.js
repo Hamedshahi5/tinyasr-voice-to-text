@@ -10,7 +10,7 @@ const VOICE_MANIFEST = JSON.stringify({
 });
 const VOICE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0b1220"/><rect x="216" y="70" width="80" height="190" rx="40" fill="#e8b64c"/><path d="M150 230a106 106 0 0 0 212 0" fill="none" stroke="#f3f6fc" stroke-width="34" stroke-linecap="round"/><path d="M256 336v76M190 442h132" stroke="#f3f6fc" stroke-width="34" stroke-linecap="round"/></svg>`;
 const VOICE_SW = `
-const CACHE = "hamed-tools-voice-v4";
+const CACHE = "hamed-tools-voice-v5";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "manifest.webmanifest", "icon.svg"])).then(() => self.skipWaiting()));
 });
@@ -129,7 +129,7 @@ export default {
 
     if (path === "/" || path === "/index.html") return html(HUB_PAGE, baseHeaders());
     if (path === "/health") {
-      return json({ ok: true, app: "hamed-tools-fa", version: 4, uiLanguages: ["fa","en","ar","tr","ru"],
+      return json({ ok: true, app: "hamed-tools-fa", version: 5, uiLanguages: ["fa","en","ar","tr","ru"],
         tools: { voice: "/voice/" } });
     }
     if (path === "/voice") return Response.redirect(new URL("/voice/", url), 308);
@@ -149,7 +149,7 @@ export default {
         "Service-Worker-Allowed": "/voice/" }) });
     }
     if (path === "/voice/health") {
-      return json({ ok: true, app: "tinyasr-fa", version: 4, uiLanguages: ["fa","en","ar","tr","ru"], engine: "TinyASR WebAssembly on-device", models: ["fa","en-fa","ar","tr-az","hi-mr-ur","ku","en-ru-uk","en-es-it-pt","fr-de","id-ms","uz","tg","tk","zh","ja","ko"] });
+      return json({ ok: true, app: "tinyasr-fa", version: 5, uiLanguages: ["fa","en","ar","tr","ru"], engine: "TinyASR WebAssembly on-device", models: ["fa","en-fa","ar","tr-az","hi-mr-ur","ku","en-ru-uk","en-es-it-pt","fr-de","id-ms","uz","tg","tk","zh","ja","ko"] });
     }
     if (path.startsWith("/voice/")) {
       const assetPath = path.slice("/voice/".length);
