@@ -102,6 +102,34 @@ textarea.dict{width:100%;min-height:76px;background:#0a1120;border:1px solid var
 .badge{color:var(--gold2);font-size:12.5px;white-space:nowrap}
 .hist .ops{flex-wrap:wrap}.hist .ops button{flex:1 1 22%}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+html{scroll-behavior:smooth}
+.quicknav{position:sticky;top:10px;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:8px;margin:0 0 14px;border:1px solid var(--line);border-radius:18px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.quicknav a{color:var(--text);text-decoration:none;text-align:center;font-size:13.5px;font-weight:800;
+  padding:10px 4px;border-radius:12px;background:rgba(27,42,71,.72);border:1px solid transparent}
+body.light .quicknav a{background:#eef3fa}
+.quicknav a:focus-visible,.quicknav a:hover{border-color:var(--gold);color:var(--gold2)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-head h2{margin:0}
+.section-kicker{color:var(--muted);font-size:12.5px;font-weight:700}
+.group{border:1px solid var(--line);border-radius:16px;background:rgba(10,17,32,.38);margin-top:12px;overflow:hidden}
+body.light .group{background:#f7f9fc}
+.group>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary::after{content:"⌄";color:var(--gold2);font-size:20px;line-height:1;transition:transform .2s}
+.group[open]>summary::after{transform:rotate(180deg)}
+.group-body{padding:0 14px 14px}
+.group-body>.tools2:first-child,.group-body>.row2:first-child{margin-top:0}
+.subgroup-title{color:var(--gold2);font-size:13px;font-weight:800;margin:16px 0 4px}
+.subgroup-title:first-child{margin-top:2px}
+.card details.group summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+details.card.group{padding:0}
+details.card.group>summary{padding:18px}
+details.card.group>.group-body{padding:0 18px 18px}
+.primary-actions{margin-top:12px}
+.model-row{display:grid;grid-template-columns:1fr;gap:10px}
+@media (max-width:420px){.quicknav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px}.quicknav a{font-size:12.5px;padding:9px 2px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -115,23 +143,36 @@ textarea.dict{width:100%;min-height:76px;background:#0a1120;border:1px solid var
     <div class="pill"><span class="dot" id="dot"></span><span id="status">در حال آماده‌سازی…</span></div>
   </header>
 
+  <nav class="quicknav" aria-label="بخش‌های ابزار">
+    <a href="#convert-card" id="nav-convert">🎙️ تبدیل</a>
+    <a href="#text-card" id="nav-text">📝 متن</a>
+    <a href="#history-card" id="nav-history">🕘 تاریخچه</a>
+    <a href="#settings-card" id="nav-settings">⚙️ تنظیمات</a>
+  </nav>
+
   <div class="card" id="dl" hidden>
     <div class="row"><span id="dl-label">دانلود مدل فارسی…</span><span id="dl-num"></span></div>
     <div class="bar"><i id="dl-bar"></i></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="convert-card">
+    <div class="section-head"><h2 id="convert-title">🎙️ تبدیل صدا</h2><span class="section-kicker" id="convert-kicker">ضبط یا فایل</span></div>
     <div class="langrow">
       <label for="lang" id="lang-label">زبان صدا</label><span class="badge" id="model-info"></span>
       <select id="lang" style="grid-column:1/-1" aria-label="زبان صدا"></select>
     </div>
-    <div class="actions">
+    <div class="actions primary-actions">
       <button id="mic" disabled>🎙️ ضبط ویس</button>
       <button id="pause" hidden>⏸️ مکث</button>
       <button id="cancel-rec" hidden>✖️ لغو ضبط</button>
       <label class="file disabled" id="filebtn"><span id="file-label">📁 انتخاب فایل‌ها</span><input type="file" id="file" accept="audio/*,video/*,.ogg,.opus,.m4a,.mp3,.wav,.flac,.webm,.mp4,.mov,.mkv" multiple disabled></label>
-      <button id="preload" disabled>⬇️ دانلود مدل</button>
     </div>
+    <details class="group" id="model-group">
+      <summary><span id="model-group-title">🧠 مدل زبان</span></summary>
+      <div class="group-body"><div class="model-row">
+        <button id="preload" disabled>⬇️ دانلود مدل</button>
+      </div></div>
+    </details>
     <div id="meter" aria-hidden="true"><i id="meter-bar"></i></div>
     <div id="timer" role="status" aria-live="polite"></div>
     <audio id="player" controls hidden></audio>
@@ -147,7 +188,8 @@ textarea.dict{width:100%;min-height:76px;background:#0a1120;border:1px solid var
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="text-card">
+    <div class="section-head"><h2 id="text-title">📝 متن تبدیل‌شده</h2><span class="section-kicker" id="text-kicker">کپی، ویرایش، خروجی</span></div>
     <div id="out"><span class="empty">متن ویس اینجا نوشته می‌شه…</span></div>
     <textarea id="editor" hidden aria-label="ویرایش متن"></textarea>
     <div id="stats"></div>
@@ -156,64 +198,92 @@ textarea.dict{width:100%;min-height:76px;background:#0a1120;border:1px solid var
       <button id="share" disabled>↗️ اشتراک</button>
       <button id="clear" disabled>🗑️ پاک‌کردن</button>
     </div>
-    <div class="tools2">
-      <button id="edit" disabled>✏️ ویرایش</button>
-      <button id="cleanup" disabled>✨ مرتب‌سازی متن</button>
-      <button id="undo" disabled>↩️ برگرداندن</button>
-      <button id="dl-txt" disabled>⬇️ متن TXT</button>
-      <button id="dl-srt" disabled>🎬 زیرنویس SRT</button>
-      <button id="dl-vtt" disabled>🎬 زیرنویس VTT</button>
-      <button id="dl-md" disabled>⬇️ متن Markdown</button>
-      <button id="dl-json" disabled>⬇️ داده JSON</button>
-      <button id="dl-audio" disabled>⬇️ دانلود صدا</button>
-    </div>
-    <details id="segments-box" hidden>
-      <summary id="segments-summary">⏱️ بخش‌های زمان‌دار؛ برای شنیدن همان قسمت بزن</summary>
-      <div id="segments" style="margin-top:10px"></div>
+
+    <details class="group" id="edit-group">
+      <summary><span id="edit-group-title">✏️ ویرایش و مرتب‌سازی</span></summary>
+      <div class="group-body">
+        <div class="tools2">
+          <button id="edit" disabled>✏️ ویرایش</button>
+          <button id="cleanup" disabled>✨ مرتب‌سازی متن</button>
+          <button id="undo" disabled>↩️ برگرداندن</button>
+        </div>
+        <div class="row2">
+          <input type="text" id="find" placeholder="جست‌وجو در متن">
+          <input type="text" id="replace" placeholder="جایگزین">
+          <button id="replace-btn" disabled>جایگزین کن</button>
+        </div>
+      </div>
     </details>
-    <div class="row2">
-      <input type="text" id="find" placeholder="جست‌وجو در متن">
-      <input type="text" id="replace" placeholder="جایگزین">
-      <button id="replace-btn" disabled>جایگزین کن</button>
-    </div>
+
+    <details class="group" id="export-group">
+      <summary><span id="export-group-title">⬇️ خروجی و دانلود</span></summary>
+      <div class="group-body">
+        <div class="tools2">
+          <button id="dl-txt" disabled>⬇️ متن TXT</button>
+          <button id="dl-srt" disabled>🎬 زیرنویس SRT</button>
+          <button id="dl-vtt" disabled>🎬 زیرنویس VTT</button>
+          <button id="dl-md" disabled>⬇️ متن Markdown</button>
+          <button id="dl-json" disabled>⬇️ داده JSON</button>
+          <button id="dl-audio" disabled>⬇️ دانلود صدا</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="group" id="segments-box" hidden>
+      <summary><span id="segments-summary">⏱️ بخش‌های زمان‌دار؛ برای شنیدن همان قسمت بزن</span></summary>
+      <div class="group-body"><div id="segments"></div></div>
+    </details>
   </div>
 
-  <div class="card">
-    <h2 id="settings-title">⚙️ تنظیمات</h2>
-    <div class="set"><label for="fontsize" id="fontsize-label">اندازه متن</label><input type="range" id="fontsize" min="15" max="28" step="1"></div>
-    <div class="set"><label for="theme" id="theme-label">ظاهر</label><select id="theme"><option value="auto" id="theme-auto">خودکار</option><option value="dark" id="theme-dark">تیره</option><option value="light" id="theme-light">روشن</option></select></div>
-    <div class="set"><label for="autocopy" id="autocopy-label">کپی خودکار بعد از تبدیل</label><input type="checkbox" id="autocopy"></div>
-    <div class="set"><label for="autoclean" id="autoclean-label">مرتب‌سازی خودکار متن نهایی</label><input type="checkbox" id="autoclean"></div>
-    <div class="set"><label for="normalize" id="normalize-label">تقویت صدای کم فایل و حذف سکوت ابتدا/انتها</label><input type="checkbox" id="normalize"></div>
-    <div class="set"><label for="micgain" id="micgain-label">تقویت میکروفون</label><input type="range" id="micgain" min="0.5" max="3" step="0.1"></div>
-    <div class="set" style="display:block">
-      <label for="dictionary" id="dictionary-label">واژه‌نامه اصلاح خودکار؛ هر خط: غلط=درست</label>
-      <textarea class="dict" id="dictionary" placeholder="حامد بلوچ=حامد بلوچ"></textarea>
+  <details class="card group" id="history-card">
+    <summary><span id="history-title">🕘 تاریخچه تبدیل‌ها</span></summary>
+    <div class="group-body">
+      <input type="search" id="history-search" placeholder="جست‌وجو در تاریخچه" style="width:100%;margin-bottom:10px">
+      <div id="history"><div class="small">هنوز تبدیلی ذخیره نشده؛ متن‌های تمام‌شده فقط روی همین دستگاه می‌مونن.</div></div>
+      <div class="subgroup-title" id="history-tools-title">مدیریت تاریخچه</div>
+      <div class="tools2">
+        <button id="export-history">⬇️ خروجی تاریخچه</button>
+        <label class="file"><span id="import-label">⬆️ واردکردن تاریخچه</span><input type="file" id="import-history" accept="application/json,.json"></label>
+        <button id="clear-history">🗑️ پاک‌کردن تاریخچه</button>
+      </div>
     </div>
-    <div class="set"><span id="install-label">نصب به‌عنوان اپ و استفاده آفلاین</span><button id="install" disabled>نصب اپ</button></div>
-    <div class="set"><span id="persist-label">نگه‌داشتن مدل و تاریخچه روی دستگاه</span><button id="persist">فعال‌کردن</button></div>
-    <div class="set"><span id="clear-cache-label">پاک‌کردن کش مدل و صفحه</span><button id="clear-cache">پاک‌کردن کش</button></div>
-    <div class="small" id="storage"></div>
-    <div class="small" id="diagnostics"></div>
-  </div>
+  </details>
 
-  <div class="card">
-    <h2 id="history-title">🕘 تاریخچه تبدیل‌ها</h2>
-    <input type="search" id="history-search" placeholder="جست‌وجو در تاریخچه" style="width:100%;margin-bottom:10px">
-    <div id="history"><div class="small">هنوز تبدیلی ذخیره نشده؛ متن‌های تمام‌شده فقط روی همین دستگاه می‌مونن.</div></div>
-    <div class="tools2">
-      <button id="export-history">⬇️ خروجی تاریخچه</button>
-      <label class="file"><span id="import-label">⬆️ واردکردن تاریخچه</span><input type="file" id="import-history" accept="application/json,.json"></label>
-      <button id="clear-history">🗑️ پاک‌کردن تاریخچه</button>
+  <details class="card group" id="settings-card">
+    <summary><span id="settings-title">⚙️ تنظیمات</span></summary>
+    <div class="group-body">
+      <div class="subgroup-title" id="appearance-title">ظاهر و متن</div>
+      <div class="set"><label for="fontsize" id="fontsize-label">اندازه متن</label><input type="range" id="fontsize" min="15" max="28" step="1"></div>
+      <div class="set"><label for="theme" id="theme-label">ظاهر</label><select id="theme"><option value="auto" id="theme-auto">خودکار</option><option value="dark" id="theme-dark">تیره</option><option value="light" id="theme-light">روشن</option></select></div>
+
+      <div class="subgroup-title" id="conversion-settings-title">تبدیل و صدا</div>
+      <div class="set"><label for="autocopy" id="autocopy-label">کپی خودکار بعد از تبدیل</label><input type="checkbox" id="autocopy"></div>
+      <div class="set"><label for="autoclean" id="autoclean-label">مرتب‌سازی خودکار متن نهایی</label><input type="checkbox" id="autoclean"></div>
+      <div class="set"><label for="normalize" id="normalize-label">تقویت صدای کم فایل و حذف سکوت ابتدا/انتها</label><input type="checkbox" id="normalize"></div>
+      <div class="set"><label for="micgain" id="micgain-label">تقویت میکروفون</label><input type="range" id="micgain" min="0.5" max="3" step="0.1"></div>
+      <div class="set" style="display:block">
+        <label for="dictionary" id="dictionary-label">واژه‌نامه اصلاح خودکار؛ هر خط: غلط=درست</label>
+        <textarea class="dict" id="dictionary" placeholder="حامد بلوچ=حامد بلوچ"></textarea>
+      </div>
+
+      <div class="subgroup-title" id="device-title">دستگاه و آفلاین</div>
+      <div class="set"><span id="install-label">نصب به‌عنوان اپ و استفاده آفلاین</span><button id="install" disabled>نصب اپ</button></div>
+      <div class="set"><span id="persist-label">نگه‌داشتن مدل و تاریخچه روی دستگاه</span><button id="persist">فعال‌کردن</button></div>
+      <div class="set"><span id="clear-cache-label">پاک‌کردن کش مدل و صفحه</span><button id="clear-cache">پاک‌کردن کش</button></div>
+      <div class="small" id="storage"></div>
+      <div class="small" id="diagnostics"></div>
     </div>
-  </div>
+  </details>
 
-  <div class="card note" id="note">
+  <details class="card group">
+    <summary><span id="help-title">ℹ️ راهنما و حریم خصوصی</span></summary>
+    <div class="group-body"><div class="note" id="note">
     <b>چطور کار می‌کنه؟</b> مدل هر زبان فقط بار اول دانلود می‌شه؛ بعد از اون،
     تبدیل صدا به متن کاملاً روی گوشی خودت انجام می‌شه و هیچ ویس یا فایلی به سرور فرستاده نمی‌شه.
     برای نتیجه بهتر، نزدیک میکروفون و در محیط ساکت صحبت کن. اسم‌ها و کلمه‌های شبیه به هم رو حتماً بازبینی کن.
     میانبرها: Ctrl+Enter ضبط/پایان، Ctrl+S خروجی متن.
-  </div>
+    </div></div>
+  </details>
 
   <footer>
     <span id="footer-credit">ساخته‌شده با <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">TinyASR</a>
@@ -286,7 +356,10 @@ fa: {
   exportHistory:"⬇️ خروجی تاریخچه", importHistory:"⬆️ واردکردن تاریخچه", clearHistory:"🗑️ پاک‌کردن تاریخچه",
   note:"<b>چطور کار می‌کنه؟</b> مدل هر زبان فقط بار اول دانلود می‌شه؛ بعد از اون، تبدیل صدا به متن کاملاً روی گوشی خودت انجام می‌شه و هیچ ویس یا فایلی به سرور فرستاده نمی‌شه. برای نتیجه بهتر، نزدیک میکروفون و در محیط ساکت صحبت کن. اسم‌ها و کلمه‌های شبیه به هم رو حتماً بازبینی کن. میانبرها: Ctrl+Enter ضبط/پایان، Ctrl+S خروجی متن.",
   footer:"ساخته‌شده با <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (متن‌باز، GPL-3.0) · پردازش روی دستگاه با WebAssembly",
-  hubBack:"🏠 ابزارها",
+  hubBack:"🏠 ابزارها", navConvert:"🎙️ تبدیل", navText:"📝 متن", navHistory:"🕘 تاریخچه", navSettings:"⚙️ تنظیمات",
+  convertTitle:"🎙️ تبدیل صدا", convertKicker:"ضبط یا فایل", modelGroup:"🧠 مدل زبان", textTitle:"📝 متن تبدیل‌شده", textKicker:"کپی، ویرایش، خروجی",
+  editGroup:"✏️ ویرایش و مرتب‌سازی", exportGroup:"⬇️ خروجی و دانلود", historyTools:"مدیریت تاریخچه", appearanceGroup:"ظاهر و متن",
+  conversionGroup:"تبدیل و صدا", deviceGroup:"دستگاه و آفلاین", helpTitle:"ℹ️ راهنما و حریم خصوصی",
   modelReady:"مدل {lang} آماده‌ست", langSelected:"زبان {lang} انتخاب شد؛ مدل با اولین استفاده دانلود می‌شه",
   engineReady:"آماده‌ست{cores}؛ مدل {lang} با اولین استفاده دانلود می‌شه", cores:" ({n} هسته)",
   modelReadyHint:"مدل {lang} آماده‌ست؛ ضبط کن یا فایل انتخاب کن", errorPrefix:"خطا: {msg}",
@@ -351,7 +424,10 @@ en: {
   exportHistory:"⬇️ Export history", importHistory:"⬆️ Import history", clearHistory:"🗑️ Clear history",
   note:"<b>How does it work?</b> Each language model downloads only the first time; after that, speech-to-text runs entirely on your phone and no voice or file is sent to a server. For best results, speak close to the microphone in a quiet place. Always review names and similar-sounding words. Shortcuts: Ctrl+Enter record/stop, Ctrl+S export text.",
   footer:"Built with <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (open source, GPL-3.0) · On-device processing with WebAssembly",
-  hubBack:"🏠 Tools",
+  hubBack:"🏠 Tools", navConvert:"🎙️ Convert", navText:"📝 Text", navHistory:"🕘 History", navSettings:"⚙️ Settings",
+  convertTitle:"🎙️ Convert audio", convertKicker:"Record or file", modelGroup:"🧠 Language model", textTitle:"📝 Transcript", textKicker:"Copy, edit, export",
+  editGroup:"✏️ Edit and clean up", exportGroup:"⬇️ Export and download", historyTools:"Manage history", appearanceGroup:"Appearance and text",
+  conversionGroup:"Conversion and audio", deviceGroup:"Device and offline", helpTitle:"ℹ️ Help and privacy",
   modelReady:"The {lang} model is ready", langSelected:"{lang} selected; the model downloads on first use",
   engineReady:"Ready{cores}; the {lang} model downloads on first use", cores:" ({n} cores)",
   modelReadyHint:"The {lang} model is ready; record or choose a file", errorPrefix:"Error: {msg}",
@@ -416,7 +492,10 @@ ar: {
   exportHistory:"⬇️ تصدير السجل", importHistory:"⬆️ استيراد السجل", clearHistory:"🗑️ مسح السجل",
   note:"<b>كيف يعمل؟</b> يُنزَّل نموذج كل لغة في المرة الأولى فقط؛ وبعد ذلك يتم تحويل الصوت إلى نص بالكامل على هاتفك ولا يُرسل أي صوت أو ملف إلى خادم. للحصول على أفضل نتيجة، تحدث قرب الميكروفون في مكان هادئ. راجع دائمًا الأسماء والكلمات المتشابهة. الاختصارات: Ctrl+Enter للتسجيل/الإنهاء، Ctrl+S لتصدير النص.",
   footer:"صُنع باستخدام <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (مفتوح المصدر، GPL-3.0) · معالجة على الجهاز بواسطة WebAssembly",
-  hubBack:"🏠 الأدوات",
+  hubBack:"🏠 الأدوات", navConvert:"🎙️ التحويل", navText:"📝 النص", navHistory:"🕘 السجل", navSettings:"⚙️ الإعدادات",
+  convertTitle:"🎙️ تحويل الصوت", convertKicker:"تسجيل أو ملف", modelGroup:"🧠 نموذج اللغة", textTitle:"📝 النص المحوَّل", textKicker:"نسخ، تحرير، تصدير",
+  editGroup:"✏️ التحرير والتنسيق", exportGroup:"⬇️ التصدير والتنزيل", historyTools:"إدارة السجل", appearanceGroup:"المظهر والنص",
+  conversionGroup:"التحويل والصوت", deviceGroup:"الجهاز ودون اتصال", helpTitle:"ℹ️ المساعدة والخصوصية",
   modelReady:"نموذج {lang} جاهز", langSelected:"تم اختيار {lang}؛ سيُنزَّل النموذج عند أول استخدام",
   engineReady:"جاهز{cores}؛ سيُنزَّل نموذج {lang} عند أول استخدام", cores:" ({n} أنوية)",
   modelReadyHint:"نموذج {lang} جاهز؛ سجّل أو اختر ملفًا", errorPrefix:"خطأ: {msg}",
@@ -481,7 +560,10 @@ tr: {
   exportHistory:"⬇️ Geçmişi dışa aktar", importHistory:"⬆️ Geçmişi içe aktar", clearHistory:"🗑️ Geçmişi temizle",
   note:"<b>Nasıl çalışır?</b> Her dilin modeli yalnızca ilk sefer indirilir; sonra sesten metne çevirme tamamen telefonunda yapılır ve hiçbir ses ya da dosya sunucuya gönderilmez. En iyi sonuç için mikrofona yakın, sessiz bir ortamda konuş. İsimleri ve benzer kelimeleri mutlaka kontrol et. Kısayollar: Ctrl+Enter kayıt/bitir, Ctrl+S metni dışa aktar.",
   footer:"<a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> ile yapıldı (açık kaynak, GPL-3.0) · WebAssembly ile cihazda işleme",
-  hubBack:"🏠 Araçlar",
+  hubBack:"🏠 Araçlar", navConvert:"🎙️ Dönüştür", navText:"📝 Metin", navHistory:"🕘 Geçmiş", navSettings:"⚙️ Ayarlar",
+  convertTitle:"🎙️ Sesi dönüştür", convertKicker:"Kayıt veya dosya", modelGroup:"🧠 Dil modeli", textTitle:"📝 Dönüştürülen metin", textKicker:"Kopyala, düzenle, dışa aktar",
+  editGroup:"✏️ Düzenleme", exportGroup:"⬇️ Dışa aktarma ve indirme", historyTools:"Geçmişi yönet", appearanceGroup:"Görünüm ve metin",
+  conversionGroup:"Dönüştürme ve ses", deviceGroup:"Cihaz ve çevrimdışı", helpTitle:"ℹ️ Yardım ve gizlilik",
   modelReady:"{lang} modeli hazır", langSelected:"{lang} seçildi; model ilk kullanımda indirilir",
   engineReady:"Hazır{cores}; {lang} modeli ilk kullanımda indirilir", cores:" ({n} çekirdek)",
   modelReadyHint:"{lang} modeli hazır; kaydet ya da dosya seç", errorPrefix:"Hata: {msg}",
@@ -546,7 +628,10 @@ ru: {
   exportHistory:"⬇️ Экспорт истории", importHistory:"⬆️ Импорт истории", clearHistory:"🗑️ Очистить историю",
   note:"<b>Как это работает?</b> Модель каждого языка скачивается только в первый раз; затем преобразование речи в текст выполняется полностью на вашем телефоне, и никакой голос или файл не отправляется на сервер. Для лучшего результата говорите близко к микрофону в тихом месте. Обязательно проверяйте имена и похожие слова. Сочетания: Ctrl+Enter запись/стоп, Ctrl+S экспорт текста.",
   footer:"Сделано с помощью <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (открытый исходный код, GPL-3.0) · Обработка на устройстве через WebAssembly",
-  hubBack:"🏠 Инструменты",
+  hubBack:"🏠 Инструменты", navConvert:"🎙️ Преобразовать", navText:"📝 Текст", navHistory:"🕘 История", navSettings:"⚙️ Настройки",
+  convertTitle:"🎙️ Преобразовать звук", convertKicker:"Запись или файл", modelGroup:"🧠 Языковая модель", textTitle:"📝 Преобразованный текст", textKicker:"Копирование, правка, экспорт",
+  editGroup:"✏️ Редактирование", exportGroup:"⬇️ Экспорт и загрузка", historyTools:"Управление историей", appearanceGroup:"Оформление и текст",
+  conversionGroup:"Преобразование и звук", deviceGroup:"Устройство и офлайн", helpTitle:"ℹ️ Справка и конфиденциальность",
   modelReady:"Модель {lang} готова", langSelected:"Выбран язык {lang}; модель скачается при первом использовании",
   engineReady:"Готово{cores}; модель {lang} скачается при первом использовании", cores:" ({n} ядер)",
   modelReadyHint:"Модель {lang} готова; запишите голос или выберите файл", errorPrefix:"Ошибка: {msg}",
@@ -613,6 +698,14 @@ function applyUiLang(lang, save = true) {
   if (meta) meta.content = t("metaDesc");
   const set = (id, key) => { const el = $(id); if (el) el.textContent = t(key); };
   set("h1", "h1"); set("ui-lang-label", "uiLangLabel"); set("lang-label", "speechLang");
+  set("nav-convert", "navConvert"); set("nav-text", "navText");
+  set("nav-history", "navHistory"); set("nav-settings", "navSettings");
+  set("convert-title", "convertTitle"); set("convert-kicker", "convertKicker");
+  set("model-group-title", "modelGroup"); set("text-title", "textTitle"); set("text-kicker", "textKicker");
+  set("edit-group-title", "editGroup"); set("export-group-title", "exportGroup");
+  set("history-tools-title", "historyTools"); set("appearance-title", "appearanceGroup");
+  set("conversion-settings-title", "conversionGroup"); set("device-title", "deviceGroup");
+  set("help-title", "helpTitle");
   set("file-label", "chooseFiles"); set("queue-title", "queueTitle");
   set("cancel-current", "cancelCurrent"); set("cancel-queue", "cancelRest"); set("clear-queue", "clearQueue");
   set("copy", "copy"); set("share", "share"); set("clear", "clear"); set("cleanup", "cleanup");
@@ -1321,6 +1414,10 @@ $("dictionary").oninput = () => { settings.dictionary = $("dictionary").value; s
 $("theme").onchange = () => { settings.theme = $("theme").value; saveSettings(); applySettings(); };
 $("lang").onchange = () => setLanguage($("lang").value);
 $("ui-lang").onchange = () => applyUiLang($("ui-lang").value);
+document.querySelectorAll(".quicknav a").forEach(a => a.addEventListener("click", () => {
+  const target = document.querySelector(a.getAttribute("href"));
+  if (target && target.tagName === "DETAILS") target.open = true;
+}));
 $("history-search").oninput = renderHistory;
 $("export-history").onclick = () => download("tinyasr-history.json",
   JSON.stringify(loadHistory(), null, 2), "application/json;charset=utf-8");
