@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">TinyASR Voice to Text app preview</title>
+  <desc id="desc">Illustrated mobile interface with live transcription, language selection, history and export controls.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#1a2a4d"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b64c"/><stop offset="1" stop-color="#f6d488"/></linearGradient></defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <g font-family="Segoe UI, system-ui, Tahoma, sans-serif">
+    <text x="80" y="112" font-size="52" font-weight="800" fill="#f3f6fc">Speak. <tspan fill="url(#gold)">See text.</tspan></text>
+    <text x="80" y="162" font-size="25" fill="#c7d3e8">Private, multilingual transcription — right in the browser.</text>
+    <g font-size="24" fill="#f3f6fc">
+      <text x="80" y="238">🎙️  Live microphone + file queue</text>
+      <text x="80" y="292">🌍  23 speech languages, 5 interface languages</text>
+      <text x="80" y="346">🔒  Audio stays on the device</text>
+      <text x="80" y="400">📴  Installable PWA with offline model cache</text>
+      <text x="80" y="454">🎬  TXT, SRT, VTT, Markdown and JSON export</text>
+      <text x="80" y="508">🕘  Searchable on-device history</text>
+    </g>
+    <text x="80" y="592" font-size="22" fill="#f6d488">hamed-tools-fa.o8jmoayb87zsv-hymnje7vqj.workers.dev</text>
+  </g>
+  <!-- phone -->
+  <g transform="translate(800 48)">
+    <rect width="320" height="580" rx="44" fill="#05080f" stroke="#35507f" stroke-width="3"/>
+    <rect x="14" y="14" width="292" height="552" rx="34" fill="#101a2e"/>
+    <circle cx="160" cy="34" r="5" fill="#2b4470"/>
+    <text x="160" y="92" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="34">🎙️</text>
+    <text x="160" y="128" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="24" font-weight="800" fill="#f3f6fc">ویس به متن فارسی</text>
+    <text x="160" y="156" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="15" fill="#a9b7cf">TinyASR روی گوشی شما</text>
+    <g transform="translate(34 182)"><rect width="252" height="46" rx="14" fill="#16223a" stroke="#26365a"/><text x="226" y="30" text-anchor="end" font-family="Tahoma, sans-serif" font-size="17" fill="#f3f6fc">زبان گفتار: فارسی ▾</text></g>
+    <circle cx="160" cy="306" r="54" fill="url(#gold)"/>
+    <text x="160" y="322" text-anchor="middle" font-size="42">🎙️</text>
+    <g transform="translate(58 386)" fill="#e8b64c"><rect x="0" y="18" width="7" height="20" rx="3"/><rect x="18" y="8" width="7" height="40" rx="3"/><rect x="36" y="0" width="7" height="56" rx="3"/><rect x="54" y="14" width="7" height="28" rx="3"/><rect x="72" y="5" width="7" height="46" rx="3"/><rect x="90" y="20" width="7" height="16" rx="3"/><rect x="108" y="10" width="7" height="36" rx="3"/><rect x="126" y="22" width="7" height="12" rx="3"/><rect x="144" y="7" width="7" height="42" rx="3"/><rect x="162" y="16" width="7" height="24" rx="3"/><rect x="180" y="2" width="7" height="52" rx="3"/><rect x="198" y="18" width="7" height="20" rx="3"/></g>
+    <g transform="translate(34 462)"><rect width="252" height="64" rx="16" fill="#16223a" stroke="#26365a"/><text x="226" y="28" text-anchor="end" font-family="Tahoma, sans-serif" font-size="17" fill="#f3f6fc">سلام! این متن روی گوشی</text><text x="226" y="52" text-anchor="end" font-family="Tahoma, sans-serif" font-size="17" fill="#f3f6fc">خودم نوشته شده است.</text></g>
+    <text x="160" y="552" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="15" font-style="italic" fill="#f6d488">حامد بلوچ</text>
+  </g>
+</svg>
