@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ویس به متن | TinyASR</title>
+<meta name="description" content="تبدیل ویس به متن با مدل TinyASR روی خود گوشی؛ صدا از دستگاه بیرون نمی‌رود.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#101a2e; --card:#16223a; --line:#26365a; --text:#f3f6fc; --muted:#a9b7cf;
+  --gold:#e8b64c; --gold2:#f6d488; --red:#e05252; --green:#3ecf8e; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(120% 90% at 50% 0%,#1a2a4d 0%,var(--bg) 55%);color:var(--text);
+  font:16px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100dvh}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;margin:8px 0 18px}
+.logo{font-size:44px;line-height:1}
+h1{font-size:24px;margin:8px 0 4px;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.pill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:5px 14px;border:1px solid var(--line);
+  border-radius:999px;background:rgba(22,34,58,.7);font-size:13px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+.dot.ok{background:var(--green)} .dot.err{background:var(--red)} .dot.live{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.uirow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.uirow label{font-weight:700;font-size:14px}
+.uirow select{padding:8px 12px;border-radius:999px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;margin-bottom:14px}
+#dl{margin-bottom:14px}
+#dl .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.bar{height:10px;background:#0a1120;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .25s}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,label.file{font:inherit;cursor:pointer;border-radius:14px;border:1px solid var(--line);
+  background:#1b2a47;color:var(--text);padding:14px 10px;font-weight:700;font-size:16px;text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;user-select:none}
+button:active,label.file:active{transform:scale(.98)}
+button:disabled,label.file.disabled{opacity:.45;pointer-events:none}
+#mic{grid-column:1/-1;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a05;border-color:var(--gold);
+  font-size:19px;padding:18px;box-shadow:0 8px 24px rgba(232,182,76,.25)}
+#mic.on{background:linear-gradient(180deg,#f07373,var(--red));color:#fff;border-color:var(--red);box-shadow:0 8px 24px rgba(224,82,82,.3)}
+label.file input{display:none}
+#timer{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;min-height:24px;margin-top:10px}
+#out{background:#0a1120;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:180px;max-height:46dvh;
+  overflow-y:auto;font-size:18px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+#out .empty{color:var(--muted);font-size:15px}
+#out .tail{color:var(--muted)}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.tools button{padding:11px 6px;font-size:15px;min-height:48px}
+.note{color:var(--muted);font-size:13px;line-height:1.9}
+.note b{color:var(--gold2)}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px;line-height:2}
+footer a{color:var(--gold2);text-decoration:none}
+.sig{font-size:15px;color:var(--gold2);font-weight:700}
+#toast{position:fixed;inset-inline:0;bottom:26px;margin:auto;width:max-content;max-width:90vw;background:#0a1120;
+  border:1px solid var(--gold);color:var(--text);border-radius:999px;padding:9px 20px;font-size:14px;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+#toast.show{opacity:1}
+#meter{height:8px;background:#0a1120;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+#meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .08s}
+#player{width:100%;margin-top:12px}
+#stats{color:var(--muted);font-size:13px;margin-top:10px;text-align:center}
+textarea#editor{width:100%;min-height:180px;background:#0a1120;border:1px solid var(--gold);border-radius:14px;
+  color:var(--text);font:inherit;font-size:18px;line-height:1.9;padding:16px;resize:vertical}
+.tools2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.tools2 button{padding:11px 6px;font-size:14px;min-height:46px}
+.row2{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:12px}
+input[type=text]{background:#0a1120;border:1px solid var(--line);border-radius:12px;color:var(--text);
+  font:inherit;padding:10px 12px;min-width:0}
+.row2 button{min-height:46px;padding:10px 14px}
+h2{font-size:17px;margin:0 0 12px}
+.hist{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:rgba(10,17,32,.55)}
+.hist .meta{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.hist .txt{font-size:14.5px;line-height:1.8;max-height:76px;overflow:hidden}
+.hist .ops{display:flex;gap:8px;margin-top:10px}
+.hist .ops button{min-height:40px;padding:7px 12px;font-size:13.5px;flex:1}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(38,54,90,.6)}
+.set:last-child{border-bottom:0}
+.set label{font-size:14.5px}
+input[type=range]{accent-color:var(--gold);width:130px}
+input[type=checkbox]{accent-color:var(--gold);width:20px;height:20px}
+.small{font-size:13px;color:var(--muted)}
+body.light{--bg:#eef2f8;--bg2:#ffffff;--card:#ffffff;--line:#cbd6e6;--text:#14213a;--muted:#5b6b84;--gold:#b98216;--gold2:#8a5f08}
+body.light #out,body.light textarea#editor,body.light input[type=text],body.light input[type=search],body.light select,body.light textarea.dict{background:#f7f9fc}
+body.light button,body.light label.file{background:#eef3fa}
+select,input[type=search]{background:#0a1120;border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:10px 12px;min-width:0}
+.langrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:12px}
+.langrow label{font-weight:700}
+select#lang{width:100%}
+textarea.dict{width:100%;min-height:76px;background:#0a1120;border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:10px 12px;resize:vertical}
+.seg{display:flex;gap:10px;width:100%;text-align:start;justify-content:flex-start;min-height:44px;padding:9px 12px;margin-bottom:8px;font-weight:400}
+.seg time{color:var(--gold2);font-variant-numeric:tabular-nums;flex:none}
+.queueitem{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(38,54,90,.6);font-size:14px}
+.queueitem:last-child{border-bottom:0}
+.badge{color:var(--gold2);font-size:12.5px;white-space:nowrap}
+.hist .ops{flex-wrap:wrap}.hist .ops button{flex:1 1 22%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">🎙️</div>
+    <h1 id="h1">ویس به متن</h1>
+    <p class="sub" id="sub">مدل واقعی TinyASR روی خود گوشی‌ت اجرا می‌شه؛<br>صدات از دستگاه بیرون نمی‌ره 🔒</p>
+    <div class="uirow"><label for="ui-lang" id="ui-lang-label">🌐 زبان رابط</label><select id="ui-lang" aria-label="زبان رابط"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="status">در حال آماده‌سازی…</span></div>
+  </header>
+
+  <div class="card" id="dl" hidden>
+    <div class="row"><span id="dl-label">دانلود مدل فارسی…</span><span id="dl-num"></span></div>
+    <div class="bar"><i id="dl-bar"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="langrow">
+      <label for="lang" id="lang-label">زبان صدا</label><span class="badge" id="model-info"></span>
+      <select id="lang" style="grid-column:1/-1" aria-label="زبان صدا"></select>
+    </div>
+    <div class="actions">
+      <button id="mic" disabled>🎙️ ضبط ویس</button>
+      <button id="pause" hidden>⏸️ مکث</button>
+      <button id="cancel-rec" hidden>✖️ لغو ضبط</button>
+      <label class="file disabled" id="filebtn"><span id="file-label">📁 انتخاب فایل‌ها</span><input type="file" id="file" accept="audio/*,video/*,.ogg,.opus,.m4a,.mp3,.wav,.flac,.webm,.mp4,.mov,.mkv" multiple disabled></label>
+      <button id="preload" disabled>⬇️ دانلود مدل</button>
+    </div>
+    <div id="meter" aria-hidden="true"><i id="meter-bar"></i></div>
+    <div id="timer" role="status" aria-live="polite"></div>
+    <audio id="player" controls hidden></audio>
+  </div>
+
+  <div class="card" id="queue-card" hidden>
+    <h2 id="queue-title">📥 صف تبدیل</h2>
+    <div id="queue"></div>
+    <div class="tools2">
+      <button id="cancel-current">لغو فایل فعلی</button>
+      <button id="cancel-queue">لغو بقیه صف</button>
+      <button id="clear-queue">پاک‌کردن صف</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="out"><span class="empty">متن ویس اینجا نوشته می‌شه…</span></div>
+    <textarea id="editor" hidden aria-label="ویرایش متن"></textarea>
+    <div id="stats"></div>
+    <div class="tools">
+      <button id="copy" disabled>📋 کپی متن</button>
+      <button id="share" disabled>↗️ اشتراک</button>
+      <button id="clear" disabled>🗑️ پاک‌کردن</button>
+    </div>
+    <div class="tools2">
+      <button id="edit" disabled>✏️ ویرایش</button>
+      <button id="cleanup" disabled>✨ مرتب‌سازی متن</button>
+      <button id="undo" disabled>↩️ برگرداندن</button>
+      <button id="dl-txt" disabled>⬇️ متن TXT</button>
+      <button id="dl-srt" disabled>🎬 زیرنویس SRT</button>
+      <button id="dl-vtt" disabled>🎬 زیرنویس VTT</button>
+      <button id="dl-md" disabled>⬇️ متن Markdown</button>
+      <button id="dl-json" disabled>⬇️ داده JSON</button>
+      <button id="dl-audio" disabled>⬇️ دانلود صدا</button>
+    </div>
+    <details id="segments-box" hidden>
+      <summary id="segments-summary">⏱️ بخش‌های زمان‌دار؛ برای شنیدن همان قسمت بزن</summary>
+      <div id="segments" style="margin-top:10px"></div>
+    </details>
+    <div class="row2">
+      <input type="text" id="find" placeholder="جست‌وجو در متن">
+      <input type="text" id="replace" placeholder="جایگزین">
+      <button id="replace-btn" disabled>جایگزین کن</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="settings-title">⚙️ تنظیمات</h2>
+    <div class="set"><label for="fontsize" id="fontsize-label">اندازه متن</label><input type="range" id="fontsize" min="15" max="28" step="1"></div>
+    <div class="set"><label for="theme" id="theme-label">ظاهر</label><select id="theme"><option value="auto" id="theme-auto">خودکار</option><option value="dark" id="theme-dark">تیره</option><option value="light" id="theme-light">روشن</option></select></div>
+    <div class="set"><label for="autocopy" id="autocopy-label">کپی خودکار بعد از تبدیل</label><input type="checkbox" id="autocopy"></div>
+    <div class="set"><label for="autoclean" id="autoclean-label">مرتب‌سازی خودکار متن نهایی</label><input type="checkbox" id="autoclean"></div>
+    <div class="set"><label for="normalize" id="normalize-label">تقویت صدای کم فایل و حذف سکوت ابتدا/انتها</label><input type="checkbox" id="normalize"></div>
+    <div class="set"><label for="micgain" id="micgain-label">تقویت میکروفون</label><input type="range" id="micgain" min="0.5" max="3" step="0.1"></div>
+    <div class="set" style="display:block">
+      <label for="dictionary" id="dictionary-label">واژه‌نامه اصلاح خودکار؛ هر خط: غلط=درست</label>
+      <textarea class="dict" id="dictionary" placeholder="حامد بلوچ=حامد بلوچ"></textarea>
+    </div>
+    <div class="set"><span id="install-label">نصب به‌عنوان اپ و استفاده آفلاین</span><button id="install" disabled>نصب اپ</button></div>
+    <div class="set"><span id="persist-label">نگه‌داشتن مدل و تاریخچه روی دستگاه</span><button id="persist">فعال‌کردن</button></div>
+    <div class="set"><span id="clear-cache-label">پاک‌کردن کش مدل و صفحه</span><button id="clear-cache">پاک‌کردن کش</button></div>
+    <div class="small" id="storage"></div>
+    <div class="small" id="diagnostics"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="history-title">🕘 تاریخچه تبدیل‌ها</h2>
+    <input type="search" id="history-search" placeholder="جست‌وجو در تاریخچه" style="width:100%;margin-bottom:10px">
+    <div id="history"><div class="small">هنوز تبدیلی ذخیره نشده؛ متن‌های تمام‌شده فقط روی همین دستگاه می‌مونن.</div></div>
+    <div class="tools2">
+      <button id="export-history">⬇️ خروجی تاریخچه</button>
+      <label class="file"><span id="import-label">⬆️ واردکردن تاریخچه</span><input type="file" id="import-history" accept="application/json,.json"></label>
+      <button id="clear-history">🗑️ پاک‌کردن تاریخچه</button>
+    </div>
+  </div>
+
+  <div class="card note" id="note">
+    <b>چطور کار می‌کنه؟</b> مدل هر زبان فقط بار اول دانلود می‌شه؛ بعد از اون،
+    تبدیل صدا به متن کاملاً روی گوشی خودت انجام می‌شه و هیچ ویس یا فایلی به سرور فرستاده نمی‌شه.
+    برای نتیجه بهتر، نزدیک میکروفون و در محیط ساکت صحبت کن. اسم‌ها و کلمه‌های شبیه به هم رو حتماً بازبینی کن.
+    میانبرها: Ctrl+Enter ضبط/پایان، Ctrl+S خروجی متن.
+  </div>
+
+  <footer>
+    <span id="footer-credit">ساخته‌شده با <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">TinyASR</a>
+    (متن‌باز، GPL-3.0) · پردازش روی دستگاه با WebAssembly</span><br>
+    <span class="sig">حامد بلوچ</span>
+  </footer>
+</main>
+<div id="toast"></div>
+
+<script id="threads-src" type="text/plain">
+__THREADS_SRC__
+</script>
+<script id="worker-src" type="text/plain">
+__WORKER_SRC__
+</script>
+<script id="helper-src" type="text/plain">
+__HELPER_SRC__
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp;
+try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
+const haptic = t => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} };
+let toastT;
+function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+let statusRender = null;
+function setStatus(s, cls) {
+  statusRender = () => { $("status").textContent = s; $("dot").className = "dot" + (cls ? " " + cls : ""); };
+  statusRender();
+}
+function setStatusKey(key, vars, cls) {
+  statusRender = () => { $("status").textContent = t(key, vars); $("dot").className = "dot" + (cls ? " " + cls : ""); };
+  statusRender();
+}
+// UI language is independent of the speech language: ?ui= wins, then the
+// shared localStorage key (same key on the hub page), then Persian.
+const UI_LANGS = {
+  fa: { locale: "fa-IR", dir: "rtl" }, en: { locale: "en-US", dir: "ltr" },
+  ar: { locale: "ar", dir: "rtl" }, tr: { locale: "tr-TR", dir: "ltr" },
+  ru: { locale: "ru-RU", dir: "ltr" }
+};
+const UI_STRINGS = {
+fa: {
+  title:"ویس به متن | TinyASR", metaDesc:"تبدیل ویس به متن با مدل TinyASR روی خود گوشی؛ صدا از دستگاه بیرون نمی‌رود.",
+  h1:"ویس به متن", sub:"مدل واقعی TinyASR روی خود گوشی‌ت اجرا می‌شه؛<br>صدات از دستگاه بیرون نمی‌ره 🔒",
+  uiLangLabel:"🌐 زبان رابط", statusPreparing:"در حال آماده‌سازی…",
+  dlModelFirst:"دانلود مدل {lang} TinyASR… (فقط بار اول)", dlLoading:"در حال بارگذاری مدل روی دستگاه…",
+  dlProgress:"{got} از {total} {mb}", mb:"مگابایت", mbShort:"مگ", speechLang:"زبان صدا",
+  modelInfo:"{file} · {mb} مگابایت", micStart:"🎙️ ضبط ویس", micStop:"⏹️ پایان ضبط", pause:"⏸️ مکث",
+  resume:"▶️ ادامه", cancelRec:"✖️ لغو ضبط", chooseFiles:"📁 انتخاب فایل‌ها",
+  downloadModel:"⬇️ دانلود مدل {lang} ({mb} مگ)", modelReadyBtn:"✅ مدل {lang} آماده‌ست",
+  queueTitle:"📥 صف تبدیل", cancelCurrent:"لغو فایل فعلی", cancelRest:"لغو بقیه صف", clearQueue:"پاک‌کردن صف",
+  outEmpty:"متن ویس اینجا نوشته می‌شه…", editorLabel:"ویرایش متن", copy:"📋 کپی متن", share:"↗️ اشتراک",
+  clear:"🗑️ پاک‌کردن", edit:"✏️ ویرایش", editDone:"✅ پایان ویرایش", cleanup:"✨ مرتب‌سازی متن",
+  undo:"↩️ برگرداندن", dlTxt:"⬇️ متن TXT", dlSrt:"🎬 زیرنویس SRT", dlVtt:"🎬 زیرنویس VTT",
+  dlMd:"⬇️ متن Markdown", dlJson:"⬇️ داده JSON", dlAudio:"⬇️ دانلود صدا",
+  segmentsSummary:"⏱️ بخش‌های زمان‌دار؛ برای شنیدن همان قسمت بزن", findPh:"جست‌وجو در متن",
+  replacePh:"جایگزین", replaceBtn:"جایگزین کن", settingsTitle:"⚙️ تنظیمات", fontSize:"اندازه متن",
+  theme:"ظاهر", themeAuto:"خودکار", themeDark:"تیره", themeLight:"روشن",
+  autoCopy:"کپی خودکار بعد از تبدیل", autoClean:"مرتب‌سازی خودکار متن نهایی",
+  normalize:"تقویت صدای کم فایل و حذف سکوت ابتدا/انتها", micGain:"تقویت میکروفون",
+  dictLabel:"واژه‌نامه اصلاح خودکار؛ هر خط: غلط=درست", dictPh:"غلط=درست",
+  installLabel:"نصب به‌عنوان اپ و استفاده آفلاین", installBtn:"نصب اپ",
+  persistLabel:"نگه‌داشتن مدل و تاریخچه روی دستگاه", persistBtn:"فعال‌کردن",
+  clearCacheLabel:"پاک‌کردن کش مدل و صفحه", clearCacheBtn:"پاک‌کردن کش",
+  historyTitle:"🕘 تاریخچه تبدیل‌ها", historySearchPh:"جست‌وجو در تاریخچه",
+  historyEmpty:"هنوز تبدیلی ذخیره نشده؛ متن‌های تمام‌شده فقط روی همین دستگاه می‌مونن.",
+  exportHistory:"⬇️ خروجی تاریخچه", importHistory:"⬆️ واردکردن تاریخچه", clearHistory:"🗑️ پاک‌کردن تاریخچه",
+  note:"<b>چطور کار می‌کنه؟</b> مدل هر زبان فقط بار اول دانلود می‌شه؛ بعد از اون، تبدیل صدا به متن کاملاً روی گوشی خودت انجام می‌شه و هیچ ویس یا فایلی به سرور فرستاده نمی‌شه. برای نتیجه بهتر، نزدیک میکروفون و در محیط ساکت صحبت کن. اسم‌ها و کلمه‌های شبیه به هم رو حتماً بازبینی کن. میانبرها: Ctrl+Enter ضبط/پایان، Ctrl+S خروجی متن.",
+  footer:"ساخته‌شده با <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (متن‌باز، GPL-3.0) · پردازش روی دستگاه با WebAssembly",
+  hubBack:"🏠 ابزارها",
+  modelReady:"مدل {lang} آماده‌ست", langSelected:"زبان {lang} انتخاب شد؛ مدل با اولین استفاده دانلود می‌شه",
+  engineReady:"آماده‌ست{cores}؛ مدل {lang} با اولین استفاده دانلود می‌شه", cores:" ({n} هسته)",
+  modelReadyHint:"مدل {lang} آماده‌ست؛ ضبط کن یا فایل انتخاب کن", errorPrefix:"خطا: {msg}",
+  engineError:"خطای موتور: {msg}", unknown:"نامشخص", convertingPct:"در حال تبدیل فایل… {pct}٪",
+  fileDone:"تموم شد ✅ ({x} برابر سریع‌تر از زمان واقعی روی همین دستگاه)", recDone:"ضبط تموم شد؛ متن آماده‌ست ✅",
+  listening:"در حال گوش‌دادن… صحبت کن 🎙️", pausedStatus:"ضبط در مکثه ⏸️", recCancelled:"ضبط لغو شد",
+  micSilent:"صدایی از میکروفون نمیاد؛ شاید بی‌صداست یا ورودی اشتباهه", micError:"میکروفون: {msg}",
+  micDenied:"اجازه میکروفون داده نشد؛ از تنظیمات مرورگر/تلگرام فعالش کن",
+  firstDownload:"اول مدل {lang} دانلود می‌شه…", readingFile:"در حال خواندن فایل «{name}»…",
+  convertingFile:"در حال تبدیل فایل…", fileUnreadable:"این فایل خوانده نشد ({msg})؛ یه فایل صوتی دیگه امتحان کن",
+  cancelled:"لغو شد", bigFileConfirm:"این فایل خیلی بزرگه و ممکنه حافظه گوشی کم بیاره. ادامه بدم؟",
+  longAudioConfirm:"صدا بیشتر از سه ساعته و تبدیلش طول می‌کشه. ادامه بدم؟",
+  qQueued:"در صف", qRunning:"در حال تبدیل", qDone:"تمام شد ✅", qFailed:"ناموفق", qCancelled:"لغوشده",
+  toastQueueAdded:"به صف اضافه شد", toastQueueDone:"صف تبدیل تمام شد ✅", toastCancelRest:"بقیه صف لغو می‌شه",
+  toastClearQueueFirst:"اول صف رو لغو کن", convertingCancelled:"تبدیل لغو شد؛ موتور دوباره آماده می‌شه…",
+  engineRestartFail:"شروع دوباره موتور نشد: {msg}", toastModelReady:"مدل {lang} آماده‌ست ✅",
+  modelDownloadFail:"دانلود مدل نشد: {msg}", modelDownloadError:"دانلود مدل: {status}",
+  toastCleaned:"متن مرتب شد ✨", toastReplaced:"جایگزین شد ✅", toastCopied:"متن کپی شد ✅",
+  toastCopyFail:"کپی نشد؛ متن رو دستی انتخاب کن", toastAudioUnavailable:"صدای این متن در دسترس نیست",
+  liveRecording:"ضبط زنده", draft:"پیش‌نویس", draftRestored:"پیش‌نویس قبلی برگشت", bootFail:"شروع نشد: {msg}",
+  statsWords:"{words} کلمه · {chars} نویسه", statsDuration:"مدت صدا {time}", statsWpm:"{n} کلمه در دقیقه",
+  timerPaused:"⏸️ مکث · ", histOpen:"بازکردن", histCopy:"کپی", histDelete:"حذف", pin:"سنجاق",
+  unpin:"برداشتن سنجاق", rename:"تغییر نام", histDownload:"دانلود متن", renamePrompt:"نام این تبدیل",
+  clearHistoryConfirm:"همه تاریخچه روی این دستگاه پاک بشه؟", historyImported:"تاریخچه وارد شد ✅",
+  historyImportFail:"واردکردن نشد: {msg}", badFormat:"قالب فایل درست نیست",
+  persistOk:"نگه‌داری روی دستگاه فعال شد ✅", persistDenied:"مرورگر اجازه نگه‌داری دائمی نداد",
+  persistFail:"فعال نشد: {msg}",
+  diag:"موتور: {engine} · هسته: {threads} · مدل {lang}: {model} · اتصال: {conn}",
+  diagReady:"آماده", diagPreparing:"در حال آماده‌سازی", diagLoaded:"بارگذاری‌شده",
+  diagCached:"در کش دستگاه", diagNotDownloaded:"هنوز دانلود نشده", online:"آنلاین", offline:"آفلاین",
+  storageUsed:"فضای استفاده‌شده روی دستگاه: حدود {mb} مگابایت",
+  installHint:"از منوی مرورگر «افزودن به صفحه اصلی» رو بزن",
+  cacheCleared:"کش پاک شد؛ مدل بار بعد دوباره دانلود می‌شه",
+  offlineToast:"آفلاین شدی؛ مدل دانلودشده همچنان کار می‌کنه", onlineToast:"اتصال برگشت ✅",
+  voiceText:"متن ویس", mdLangLine:"زبان: {lang} · TinyASR روی دستگاه"
+},
+en: {
+  title:"Voice to Text | TinyASR", metaDesc:"Turn voice into text with the TinyASR model on your own phone; audio never leaves the device.",
+  h1:"Voice to Text", sub:"The real TinyASR model runs on your own phone;<br>your voice never leaves the device 🔒",
+  uiLangLabel:"🌐 Interface language", statusPreparing:"Preparing…",
+  dlModelFirst:"Downloading the {lang} TinyASR model… (first time only)", dlLoading:"Loading the model on this device…",
+  dlProgress:"{got} of {total} {mb}", mb:"MB", mbShort:"MB", speechLang:"Speech language",
+  modelInfo:"{file} · {mb} MB", micStart:"🎙️ Record voice", micStop:"⏹️ Stop recording", pause:"⏸️ Pause",
+  resume:"▶️ Resume", cancelRec:"✖️ Cancel recording", chooseFiles:"📁 Choose files",
+  downloadModel:"⬇️ Download {lang} model ({mb} MB)", modelReadyBtn:"✅ {lang} model is ready",
+  queueTitle:"📥 Conversion queue", cancelCurrent:"Cancel current file", cancelRest:"Cancel rest of queue", clearQueue:"Clear queue",
+  outEmpty:"The transcript will appear here…", editorLabel:"Edit text", copy:"📋 Copy text", share:"↗️ Share",
+  clear:"🗑️ Clear", edit:"✏️ Edit", editDone:"✅ Done editing", cleanup:"✨ Clean up text",
+  undo:"↩️ Undo", dlTxt:"⬇️ TXT text", dlSrt:"🎬 SRT subtitles", dlVtt:"🎬 VTT subtitles",
+  dlMd:"⬇️ Markdown text", dlJson:"⬇️ JSON data", dlAudio:"⬇️ Download audio",
+  segmentsSummary:"⏱️ Timed segments; tap one to hear that part", findPh:"Search in text",
+  replacePh:"Replace with", replaceBtn:"Replace", settingsTitle:"⚙️ Settings", fontSize:"Text size",
+  theme:"Appearance", themeAuto:"Auto", themeDark:"Dark", themeLight:"Light",
+  autoCopy:"Auto-copy after conversion", autoClean:"Auto-clean final text",
+  normalize:"Boost quiet files and trim silence at start/end", micGain:"Microphone gain",
+  dictLabel:"Auto-correction dictionary; one per line: wrong=right", dictPh:"wrong=right",
+  installLabel:"Install as an app and use offline", installBtn:"Install app",
+  persistLabel:"Keep model and history on this device", persistBtn:"Enable",
+  clearCacheLabel:"Clear model and page cache", clearCacheBtn:"Clear cache",
+  historyTitle:"🕘 Conversion history", historySearchPh:"Search history",
+  historyEmpty:"No conversions saved yet; finished transcripts stay only on this device.",
+  exportHistory:"⬇️ Export history", importHistory:"⬆️ Import history", clearHistory:"🗑️ Clear history",
+  note:"<b>How does it work?</b> Each language model downloads only the first time; after that, speech-to-text runs entirely on your phone and no voice or file is sent to a server. For best results, speak close to the microphone in a quiet place. Always review names and similar-sounding words. Shortcuts: Ctrl+Enter record/stop, Ctrl+S export text.",
+  footer:"Built with <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (open source, GPL-3.0) · On-device processing with WebAssembly",
+  hubBack:"🏠 Tools",
+  modelReady:"The {lang} model is ready", langSelected:"{lang} selected; the model downloads on first use",
+  engineReady:"Ready{cores}; the {lang} model downloads on first use", cores:" ({n} cores)",
+  modelReadyHint:"The {lang} model is ready; record or choose a file", errorPrefix:"Error: {msg}",
+  engineError:"Engine error: {msg}", unknown:"unknown", convertingPct:"Converting file… {pct}%",
+  fileDone:"Done ✅ ({x}× faster than real time on this device)", recDone:"Recording finished; transcript is ready ✅",
+  listening:"Listening… speak now 🎙️", pausedStatus:"Recording paused ⏸️", recCancelled:"Recording cancelled",
+  micSilent:"No sound from the microphone; it may be muted or the wrong input", micError:"Microphone: {msg}",
+  micDenied:"Microphone permission was denied; enable it in your browser/Telegram settings",
+  firstDownload:"First the {lang} model will download…", readingFile:"Reading file “{name}”…",
+  convertingFile:"Converting file…", fileUnreadable:"This file could not be read ({msg}); try another audio file",
+  cancelled:"Cancelled", bigFileConfirm:"This file is very large and may run the phone out of memory. Continue?",
+  longAudioConfirm:"The audio is over three hours and conversion will take a while. Continue?",
+  qQueued:"Queued", qRunning:"Converting", qDone:"Done ✅", qFailed:"Failed", qCancelled:"Cancelled",
+  toastQueueAdded:"Added to the queue", toastQueueDone:"Queue conversion finished ✅", toastCancelRest:"The rest of the queue will be cancelled",
+  toastClearQueueFirst:"Cancel the queue first", convertingCancelled:"Conversion cancelled; restarting the engine…",
+  engineRestartFail:"Engine restart failed: {msg}", toastModelReady:"The {lang} model is ready ✅",
+  modelDownloadFail:"Model download failed: {msg}", modelDownloadError:"Model download: {status}",
+  toastCleaned:"Text cleaned up ✨", toastReplaced:"Replaced ✅", toastCopied:"Text copied ✅",
+  toastCopyFail:"Copy failed; select the text manually", toastAudioUnavailable:"Audio for this transcript is not available",
+  liveRecording:"Live recording", draft:"Draft", draftRestored:"Previous draft restored", bootFail:"Failed to start: {msg}",
+  statsWords:"{words} words · {chars} characters", statsDuration:"audio length {time}", statsWpm:"{n} words per minute",
+  timerPaused:"⏸️ Paused · ", histOpen:"Open", histCopy:"Copy", histDelete:"Delete", pin:"Pin",
+  unpin:"Unpin", rename:"Rename", histDownload:"Download text", renamePrompt:"Name of this conversion",
+  clearHistoryConfirm:"Delete all history on this device?", historyImported:"History imported ✅",
+  historyImportFail:"Import failed: {msg}", badFormat:"The file format is not valid",
+  persistOk:"On-device storage enabled ✅", persistDenied:"The browser did not allow persistent storage",
+  persistFail:"Could not enable: {msg}",
+  diag:"Engine: {engine} · cores: {threads} · {lang} model: {model} · connection: {conn}",
+  diagReady:"ready", diagPreparing:"preparing", diagLoaded:"loaded",
+  diagCached:"in device cache", diagNotDownloaded:"not downloaded yet", online:"online", offline:"offline",
+  storageUsed:"Storage used on this device: about {mb} MB",
+  installHint:"Use “Add to Home screen” in the browser menu",
+  cacheCleared:"Cache cleared; the model will download again next time",
+  offlineToast:"You are offline; the downloaded model still works", onlineToast:"Connection is back ✅",
+  voiceText:"Voice transcript", mdLangLine:"Language: {lang} · TinyASR on-device"
+},
+ar: {
+  title:"الصوت إلى نص | TinyASR", metaDesc:"حوّل الصوت إلى نص بنموذج TinyASR على هاتفك نفسه؛ لا يغادر الصوت الجهاز أبدًا.",
+  h1:"الصوت إلى نص", sub:"يعمل نموذج TinyASR الحقيقي على هاتفك نفسه؛<br>لا يغادر صوتك الجهاز 🔒",
+  uiLangLabel:"🌐 لغة الواجهة", statusPreparing:"جارٍ التحضير…",
+  dlModelFirst:"جارٍ تنزيل نموذج TinyASR للغة {lang}… (المرة الأولى فقط)", dlLoading:"جارٍ تحميل النموذج على الجهاز…",
+  dlProgress:"{got} من {total} {mb}", mb:"ميغابايت", mbShort:"ميغابايت", speechLang:"لغة الصوت",
+  modelInfo:"{file} · {mb} ميغابايت", micStart:"🎙️ تسجيل الصوت", micStop:"⏹️ إنهاء التسجيل", pause:"⏸️ إيقاف مؤقت",
+  resume:"▶️ متابعة", cancelRec:"✖️ إلغاء التسجيل", chooseFiles:"📁 اختيار الملفات",
+  downloadModel:"⬇️ تنزيل نموذج {lang} ({mb} ميغابايت)", modelReadyBtn:"✅ نموذج {lang} جاهز",
+  queueTitle:"📥 قائمة التحويل", cancelCurrent:"إلغاء الملف الحالي", cancelRest:"إلغاء بقية القائمة", clearQueue:"مسح القائمة",
+  outEmpty:"سيظهر نص الصوت هنا…", editorLabel:"تحرير النص", copy:"📋 نسخ النص", share:"↗️ مشاركة",
+  clear:"🗑️ مسح", edit:"✏️ تحرير", editDone:"✅ إنهاء التحرير", cleanup:"✨ تنسيق النص",
+  undo:"↩️ تراجع", dlTxt:"⬇️ نص TXT", dlSrt:"🎬 ترجمة SRT", dlVtt:"🎬 ترجمة VTT",
+  dlMd:"⬇️ نص Markdown", dlJson:"⬇️ بيانات JSON", dlAudio:"⬇️ تنزيل الصوت",
+  segmentsSummary:"⏱️ مقاطع موقوتة؛ اضغط لسماع ذلك الجزء", findPh:"بحث في النص",
+  replacePh:"الاستبدال بـ", replaceBtn:"استبدال", settingsTitle:"⚙️ الإعدادات", fontSize:"حجم النص",
+  theme:"المظهر", themeAuto:"تلقائي", themeDark:"داكن", themeLight:"فاتح",
+  autoCopy:"النسخ التلقائي بعد التحويل", autoClean:"تنسيق النص النهائي تلقائيًا",
+  normalize:"تقوية الملفات الهادئة وحذف الصمت في البداية والنهاية", micGain:"تقوية الميكروفون",
+  dictLabel:"قاموس التصحيح التلقائي؛ كل سطر: خطأ=صواب", dictPh:"خطأ=صواب",
+  installLabel:"التثبيت كتطبيق والاستخدام دون اتصال", installBtn:"تثبيت التطبيق",
+  persistLabel:"الاحتفاظ بالنموذج والسجل على الجهاز", persistBtn:"تفعيل",
+  clearCacheLabel:"مسح ذاكرة النموذج والصفحة", clearCacheBtn:"مسح الذاكرة",
+  historyTitle:"🕘 سجل التحويلات", historySearchPh:"بحث في السجل",
+  historyEmpty:"لم تُحفظ أي تحويلات بعد؛ تبقى النصوص المنتهية على هذا الجهاز فقط.",
+  exportHistory:"⬇️ تصدير السجل", importHistory:"⬆️ استيراد السجل", clearHistory:"🗑️ مسح السجل",
+  note:"<b>كيف يعمل؟</b> يُنزَّل نموذج كل لغة في المرة الأولى فقط؛ وبعد ذلك يتم تحويل الصوت إلى نص بالكامل على هاتفك ولا يُرسل أي صوت أو ملف إلى خادم. للحصول على أفضل نتيجة، تحدث قرب الميكروفون في مكان هادئ. راجع دائمًا الأسماء والكلمات المتشابهة. الاختصارات: Ctrl+Enter للتسجيل/الإنهاء، Ctrl+S لتصدير النص.",
+  footer:"صُنع باستخدام <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (مفتوح المصدر، GPL-3.0) · معالجة على الجهاز بواسطة WebAssembly",
+  hubBack:"🏠 الأدوات",
+  modelReady:"نموذج {lang} جاهز", langSelected:"تم اختيار {lang}؛ سيُنزَّل النموذج عند أول استخدام",
+  engineReady:"جاهز{cores}؛ سيُنزَّل نموذج {lang} عند أول استخدام", cores:" ({n} أنوية)",
+  modelReadyHint:"نموذج {lang} جاهز؛ سجّل أو اختر ملفًا", errorPrefix:"خطأ: {msg}",
+  engineError:"خطأ في المحرك: {msg}", unknown:"غير معروف", convertingPct:"جارٍ تحويل الملف… {pct}٪",
+  fileDone:"انتهى ✅ (أسرع {x} مرة من الزمن الحقيقي على هذا الجهاز)", recDone:"انتهى التسجيل؛ النص جاهز ✅",
+  listening:"جارٍ الاستماع… تحدث 🎙️", pausedStatus:"التسجيل متوقف مؤقتًا ⏸️", recCancelled:"أُلغي التسجيل",
+  micSilent:"لا يصل صوت من الميكروفون؛ ربما هو صامت أو الإدخال خاطئ", micError:"الميكروفون: {msg}",
+  micDenied:"لم يُمنح إذن الميكروفون؛ فعّله من إعدادات المتصفح/تيليغرام",
+  firstDownload:"سيُنزَّل نموذج {lang} أولًا…", readingFile:"جارٍ قراءة الملف «{name}»…",
+  convertingFile:"جارٍ تحويل الملف…", fileUnreadable:"تعذّرت قراءة هذا الملف ({msg})؛ جرّب ملفًا صوتيًا آخر",
+  cancelled:"أُلغي", bigFileConfirm:"هذا الملف كبير جدًا وقد تنفد ذاكرة الهاتف. هل أكمل؟",
+  longAudioConfirm:"الصوت أطول من ثلاث ساعات وسيستغرق تحويله وقتًا. هل أكمل؟",
+  qQueued:"في القائمة", qRunning:"جارٍ التحويل", qDone:"انتهى ✅", qFailed:"فشل", qCancelled:"أُلغي",
+  toastQueueAdded:"أُضيف إلى القائمة", toastQueueDone:"انتهى تحويل القائمة ✅", toastCancelRest:"ستُلغى بقية القائمة",
+  toastClearQueueFirst:"ألغِ القائمة أولًا", convertingCancelled:"أُلغي التحويل؛ يُعاد تشغيل المحرك…",
+  engineRestartFail:"تعذّرت إعادة تشغيل المحرك: {msg}", toastModelReady:"نموذج {lang} جاهز ✅",
+  modelDownloadFail:"فشل تنزيل النموذج: {msg}", modelDownloadError:"تنزيل النموذج: {status}",
+  toastCleaned:"تم تنسيق النص ✨", toastReplaced:"تم الاستبدال ✅", toastCopied:"نُسخ النص ✅",
+  toastCopyFail:"فشل النسخ؛ حدّد النص يدويًا", toastAudioUnavailable:"صوت هذا النص غير متاح",
+  liveRecording:"تسجيل مباشر", draft:"مسودة", draftRestored:"استُعيدت المسودة السابقة", bootFail:"تعذّر البدء: {msg}",
+  statsWords:"{words} كلمة · {chars} حرفًا", statsDuration:"مدة الصوت {time}", statsWpm:"{n} كلمة في الدقيقة",
+  timerPaused:"⏸️ إيقاف مؤقت · ", histOpen:"فتح", histCopy:"نسخ", histDelete:"حذف", pin:"تثبيت",
+  unpin:"إلغاء التثبيت", rename:"إعادة تسمية", histDownload:"تنزيل النص", renamePrompt:"اسم هذا التحويل",
+  clearHistoryConfirm:"هل يُمسح كل السجل على هذا الجهاز؟", historyImported:"استُورد السجل ✅",
+  historyImportFail:"فشل الاستيراد: {msg}", badFormat:"صيغة الملف غير صحيحة",
+  persistOk:"فُعّل الاحتفاظ على الجهاز ✅", persistDenied:"لم يسمح المتصفح بالتخزين الدائم",
+  persistFail:"تعذّر التفعيل: {msg}",
+  diag:"المحرك: {engine} · الأنوية: {threads} · نموذج {lang}: {model} · الاتصال: {conn}",
+  diagReady:"جاهز", diagPreparing:"جارٍ التحضير", diagLoaded:"محمَّل",
+  diagCached:"في ذاكرة الجهاز", diagNotDownloaded:"لم يُنزَّل بعد", online:"متصل", offline:"غير متصل",
+  storageUsed:"المساحة المستخدمة على الجهاز: نحو {mb} ميغابايت",
+  installHint:"استخدم «إضافة إلى الشاشة الرئيسية» من قائمة المتصفح",
+  cacheCleared:"مُسحت الذاكرة؛ سيُنزَّل النموذج مجددًا في المرة القادمة",
+  offlineToast:"أنت غير متصل؛ النموذج المنزَّل ما زال يعمل", onlineToast:"عاد الاتصال ✅",
+  voiceText:"نص الصوت", mdLangLine:"اللغة: {lang} · TinyASR على الجهاز"
+},
+tr: {
+  title:"Sesten Metne | TinyASR", metaDesc:"TinyASR modeliyle sesi kendi telefonunda metne çevir; ses cihazdan hiç çıkmaz.",
+  h1:"Sesten Metne", sub:"Gerçek TinyASR modeli kendi telefonunda çalışır;<br>sesin cihazdan çıkmaz 🔒",
+  uiLangLabel:"🌐 Arayüz dili", statusPreparing:"Hazırlanıyor…",
+  dlModelFirst:"{lang} TinyASR modeli indiriliyor… (yalnızca ilk sefer)", dlLoading:"Model cihaza yükleniyor…",
+  dlProgress:"{got} / {total} {mb}", mb:"MB", mbShort:"MB", speechLang:"Konuşma dili",
+  modelInfo:"{file} · {mb} MB", micStart:"🎙️ Ses kaydet", micStop:"⏹️ Kaydı bitir", pause:"⏸️ Duraklat",
+  resume:"▶️ Devam et", cancelRec:"✖️ Kaydı iptal et", chooseFiles:"📁 Dosya seç",
+  downloadModel:"⬇️ {lang} modelini indir ({mb} MB)", modelReadyBtn:"✅ {lang} modeli hazır",
+  queueTitle:"📥 Dönüştürme kuyruğu", cancelCurrent:"Geçerli dosyayı iptal et", cancelRest:"Kuyruğun kalanını iptal et", clearQueue:"Kuyruğu temizle",
+  outEmpty:"Metin burada yazılacak…", editorLabel:"Metni düzenle", copy:"📋 Metni kopyala", share:"↗️ Paylaş",
+  clear:"🗑️ Temizle", edit:"✏️ Düzenle", editDone:"✅ Düzenlemeyi bitir", cleanup:"✨ Metni düzenle",
+  undo:"↩️ Geri al", dlTxt:"⬇️ TXT metni", dlSrt:"🎬 SRT altyazı", dlVtt:"🎬 VTT altyazı",
+  dlMd:"⬇️ Markdown metni", dlJson:"⬇️ JSON verisi", dlAudio:"⬇️ Sesi indir",
+  segmentsSummary:"⏱️ Zamanlı bölümler; o kısmı duymak için dokun", findPh:"Metinde ara",
+  replacePh:"Yerine koy", replaceBtn:"Değiştir", settingsTitle:"⚙️ Ayarlar", fontSize:"Metin boyutu",
+  theme:"Görünüm", themeAuto:"Otomatik", themeDark:"Koyu", themeLight:"Açık",
+  autoCopy:"Dönüştürmeden sonra otomatik kopyala", autoClean:"Son metni otomatik düzenle",
+  normalize:"Kısık dosyaları yükselt, baştaki/sondaki sessizliği kes", micGain:"Mikrofon kazancı",
+  dictLabel:"Otomatik düzeltme sözlüğü; her satır: yanlış=doğru", dictPh:"yanlış=doğru",
+  installLabel:"Uygulama olarak kur ve çevrimdışı kullan", installBtn:"Uygulamayı kur",
+  persistLabel:"Modeli ve geçmişi cihazda tut", persistBtn:"Etkinleştir",
+  clearCacheLabel:"Model ve sayfa önbelleğini temizle", clearCacheBtn:"Önbelleği temizle",
+  historyTitle:"🕘 Dönüştürme geçmişi", historySearchPh:"Geçmişte ara",
+  historyEmpty:"Henüz kayıtlı dönüştürme yok; biten metinler yalnızca bu cihazda kalır.",
+  exportHistory:"⬇️ Geçmişi dışa aktar", importHistory:"⬆️ Geçmişi içe aktar", clearHistory:"🗑️ Geçmişi temizle",
+  note:"<b>Nasıl çalışır?</b> Her dilin modeli yalnızca ilk sefer indirilir; sonra sesten metne çevirme tamamen telefonunda yapılır ve hiçbir ses ya da dosya sunucuya gönderilmez. En iyi sonuç için mikrofona yakın, sessiz bir ortamda konuş. İsimleri ve benzer kelimeleri mutlaka kontrol et. Kısayollar: Ctrl+Enter kayıt/bitir, Ctrl+S metni dışa aktar.",
+  footer:"<a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> ile yapıldı (açık kaynak, GPL-3.0) · WebAssembly ile cihazda işleme",
+  hubBack:"🏠 Araçlar",
+  modelReady:"{lang} modeli hazır", langSelected:"{lang} seçildi; model ilk kullanımda indirilir",
+  engineReady:"Hazır{cores}; {lang} modeli ilk kullanımda indirilir", cores:" ({n} çekirdek)",
+  modelReadyHint:"{lang} modeli hazır; kaydet ya da dosya seç", errorPrefix:"Hata: {msg}",
+  engineError:"Motor hatası: {msg}", unknown:"bilinmiyor", convertingPct:"Dosya dönüştürülüyor… %{pct}",
+  fileDone:"Bitti ✅ (bu cihazda gerçek zamandan {x} kat hızlı)", recDone:"Kayıt bitti; metin hazır ✅",
+  listening:"Dinleniyor… konuş 🎙️", pausedStatus:"Kayıt duraklatıldı ⏸️", recCancelled:"Kayıt iptal edildi",
+  micSilent:"Mikrofondan ses gelmiyor; sessizde olabilir ya da yanlış giriş seçili", micError:"Mikrofon: {msg}",
+  micDenied:"Mikrofon izni verilmedi; tarayıcı/Telegram ayarlarından etkinleştir",
+  firstDownload:"Önce {lang} modeli indirilecek…", readingFile:"“{name}” dosyası okunuyor…",
+  convertingFile:"Dosya dönüştürülüyor…", fileUnreadable:"Bu dosya okunamadı ({msg}); başka bir ses dosyası dene",
+  cancelled:"İptal edildi", bigFileConfirm:"Bu dosya çok büyük, telefonun belleği yetmeyebilir. Devam edeyim mi?",
+  longAudioConfirm:"Ses üç saatten uzun, dönüştürme uzun sürer. Devam edeyim mi?",
+  qQueued:"Kuyrukta", qRunning:"Dönüştürülüyor", qDone:"Bitti ✅", qFailed:"Başarısız", qCancelled:"İptal edildi",
+  toastQueueAdded:"Kuyruğa eklendi", toastQueueDone:"Kuyruk dönüştürmesi bitti ✅", toastCancelRest:"Kuyruğun kalanı iptal edilecek",
+  toastClearQueueFirst:"Önce kuyruğu iptal et", convertingCancelled:"Dönüştürme iptal edildi; motor yeniden hazırlanıyor…",
+  engineRestartFail:"Motor yeniden başlatılamadı: {msg}", toastModelReady:"{lang} modeli hazır ✅",
+  modelDownloadFail:"Model indirilemedi: {msg}", modelDownloadError:"Model indirme: {status}",
+  toastCleaned:"Metin düzenlendi ✨", toastReplaced:"Değiştirildi ✅", toastCopied:"Metin kopyalandı ✅",
+  toastCopyFail:"Kopyalanamadı; metni elle seç", toastAudioUnavailable:"Bu metnin sesi kullanılamıyor",
+  liveRecording:"Canlı kayıt", draft:"Taslak", draftRestored:"Önceki taslak geri geldi", bootFail:"Başlatılamadı: {msg}",
+  statsWords:"{words} kelime · {chars} karakter", statsDuration:"ses süresi {time}", statsWpm:"dakikada {n} kelime",
+  timerPaused:"⏸️ Duraklatıldı · ", histOpen:"Aç", histCopy:"Kopyala", histDelete:"Sil", pin:"Sabitle",
+  unpin:"Sabitlemeyi kaldır", rename:"Yeniden adlandır", histDownload:"Metni indir", renamePrompt:"Bu dönüştürmenin adı",
+  clearHistoryConfirm:"Bu cihazdaki tüm geçmiş silinsin mi?", historyImported:"Geçmiş içe aktarıldı ✅",
+  historyImportFail:"İçe aktarılamadı: {msg}", badFormat:"Dosya biçimi doğru değil",
+  persistOk:"Cihazda saklama etkinleştirildi ✅", persistDenied:"Tarayıcı kalıcı saklamaya izin vermedi",
+  persistFail:"Etkinleştirilemedi: {msg}",
+  diag:"Motor: {engine} · çekirdek: {threads} · {lang} modeli: {model} · bağlantı: {conn}",
+  diagReady:"hazır", diagPreparing:"hazırlanıyor", diagLoaded:"yüklendi",
+  diagCached:"cihaz önbelleğinde", diagNotDownloaded:"henüz indirilmedi", online:"çevrimiçi", offline:"çevrimdışı",
+  storageUsed:"Cihazda kullanılan alan: yaklaşık {mb} MB",
+  installHint:"Tarayıcı menüsünden “Ana ekrana ekle” seçeneğini kullan",
+  cacheCleared:"Önbellek temizlendi; model gelecek sefer yeniden indirilir",
+  offlineToast:"Çevrimdışısın; indirilen model çalışmaya devam eder", onlineToast:"Bağlantı geri geldi ✅",
+  voiceText:"Ses metni", mdLangLine:"Dil: {lang} · Cihazda TinyASR"
+},
+ru: {
+  title:"Голос в текст | TinyASR", metaDesc:"Превращайте голос в текст моделью TinyASR на своём телефоне; звук не покидает устройство.",
+  h1:"Голос в текст", sub:"Настоящая модель TinyASR работает на вашем телефоне;<br>голос не покидает устройство 🔒",
+  uiLangLabel:"🌐 Язык интерфейса", statusPreparing:"Подготовка…",
+  dlModelFirst:"Загрузка модели TinyASR ({lang})… (только в первый раз)", dlLoading:"Загрузка модели на устройство…",
+  dlProgress:"{got} из {total} {mb}", mb:"МБ", mbShort:"МБ", speechLang:"Язык речи",
+  modelInfo:"{file} · {mb} МБ", micStart:"🎙️ Записать голос", micStop:"⏹️ Завершить запись", pause:"⏸️ Пауза",
+  resume:"▶️ Продолжить", cancelRec:"✖️ Отменить запись", chooseFiles:"📁 Выбрать файлы",
+  downloadModel:"⬇️ Скачать модель {lang} ({mb} МБ)", modelReadyBtn:"✅ Модель {lang} готова",
+  queueTitle:"📥 Очередь преобразования", cancelCurrent:"Отменить текущий файл", cancelRest:"Отменить остальную очередь", clearQueue:"Очистить очередь",
+  outEmpty:"Текст появится здесь…", editorLabel:"Редактировать текст", copy:"📋 Копировать текст", share:"↗️ Поделиться",
+  clear:"🗑️ Очистить", edit:"✏️ Редактировать", editDone:"✅ Завершить редактирование", cleanup:"✨ Привести текст в порядок",
+  undo:"↩️ Отменить", dlTxt:"⬇️ Текст TXT", dlSrt:"🎬 Субтитры SRT", dlVtt:"🎬 Субтитры VTT",
+  dlMd:"⬇️ Текст Markdown", dlJson:"⬇️ Данные JSON", dlAudio:"⬇️ Скачать звук",
+  segmentsSummary:"⏱️ Сегменты со временем; нажмите, чтобы услышать эту часть", findPh:"Поиск в тексте",
+  replacePh:"Заменить на", replaceBtn:"Заменить", settingsTitle:"⚙️ Настройки", fontSize:"Размер текста",
+  theme:"Оформление", themeAuto:"Авто", themeDark:"Тёмное", themeLight:"Светлое",
+  autoCopy:"Автокопирование после преобразования", autoClean:"Автоматически приводить итоговый текст в порядок",
+  normalize:"Усиливать тихие файлы и обрезать тишину в начале/конце", micGain:"Усиление микрофона",
+  dictLabel:"Словарь автоисправлений; каждая строка: ошибка=правильно", dictPh:"ошибка=правильно",
+  installLabel:"Установить как приложение и использовать офлайн", installBtn:"Установить приложение",
+  persistLabel:"Хранить модель и историю на устройстве", persistBtn:"Включить",
+  clearCacheLabel:"Очистить кэш модели и страницы", clearCacheBtn:"Очистить кэш",
+  historyTitle:"🕘 История преобразований", historySearchPh:"Поиск в истории",
+  historyEmpty:"Сохранённых преобразований пока нет; готовые тексты остаются только на этом устройстве.",
+  exportHistory:"⬇️ Экспорт истории", importHistory:"⬆️ Импорт истории", clearHistory:"🗑️ Очистить историю",
+  note:"<b>Как это работает?</b> Модель каждого языка скачивается только в первый раз; затем преобразование речи в текст выполняется полностью на вашем телефоне, и никакой голос или файл не отправляется на сервер. Для лучшего результата говорите близко к микрофону в тихом месте. Обязательно проверяйте имена и похожие слова. Сочетания: Ctrl+Enter запись/стоп, Ctrl+S экспорт текста.",
+  footer:"Сделано с помощью <a href='https://github.com/dkaraush/tinyasr' target='_blank' rel='noopener'>TinyASR</a> (открытый исходный код, GPL-3.0) · Обработка на устройстве через WebAssembly",
+  hubBack:"🏠 Инструменты",
+  modelReady:"Модель {lang} готова", langSelected:"Выбран язык {lang}; модель скачается при первом использовании",
+  engineReady:"Готово{cores}; модель {lang} скачается при первом использовании", cores:" ({n} ядер)",
+  modelReadyHint:"Модель {lang} готова; запишите голос или выберите файл", errorPrefix:"Ошибка: {msg}",
+  engineError:"Ошибка движка: {msg}", unknown:"неизвестно", convertingPct:"Преобразование файла… {pct}%",
+  fileDone:"Готово ✅ (в {x} раза быстрее реального времени на этом устройстве)", recDone:"Запись завершена; текст готов ✅",
+  listening:"Слушаю… говорите 🎙️", pausedStatus:"Запись на паузе ⏸️", recCancelled:"Запись отменена",
+  micSilent:"Нет звука с микрофона; возможно, он выключен или выбран неверный вход", micError:"Микрофон: {msg}",
+  micDenied:"Нет разрешения на микрофон; включите его в настройках браузера/Telegram",
+  firstDownload:"Сначала скачается модель {lang}…", readingFile:"Чтение файла «{name}»…",
+  convertingFile:"Преобразование файла…", fileUnreadable:"Не удалось прочитать этот файл ({msg}); попробуйте другой аудиофайл",
+  cancelled:"Отменено", bigFileConfirm:"Файл очень большой, памяти телефона может не хватить. Продолжить?",
+  longAudioConfirm:"Звук длиннее трёх часов, преобразование займёт много времени. Продолжить?",
+  qQueued:"В очереди", qRunning:"Преобразование", qDone:"Готово ✅", qFailed:"Не удалось", qCancelled:"Отменено",
+  toastQueueAdded:"Добавлено в очередь", toastQueueDone:"Очередь преобразована ✅", toastCancelRest:"Остальная очередь будет отменена",
+  toastClearQueueFirst:"Сначала отмените очередь", convertingCancelled:"Преобразование отменено; движок перезапускается…",
+  engineRestartFail:"Не удалось перезапустить движок: {msg}", toastModelReady:"Модель {lang} готова ✅",
+  modelDownloadFail:"Не удалось скачать модель: {msg}", modelDownloadError:"Скачивание модели: {status}",
+  toastCleaned:"Текст приведён в порядок ✨", toastReplaced:"Заменено ✅", toastCopied:"Текст скопирован ✅",
+  toastCopyFail:"Не удалось скопировать; выделите текст вручную", toastAudioUnavailable:"Звук для этого текста недоступен",
+  liveRecording:"Живая запись", draft:"Черновик", draftRestored:"Предыдущий черновик восстановлен", bootFail:"Не удалось запустить: {msg}",
+  statsWords:"{words} слов · {chars} символов", statsDuration:"длительность звука {time}", statsWpm:"{n} слов в минуту",
+  timerPaused:"⏸️ Пауза · ", histOpen:"Открыть", histCopy:"Копировать", histDelete:"Удалить", pin:"Закрепить",
+  unpin:"Открепить", rename:"Переименовать", histDownload:"Скачать текст", renamePrompt:"Название этого преобразования",
+  clearHistoryConfirm:"Удалить всю историю на этом устройстве?", historyImported:"История импортирована ✅",
+  historyImportFail:"Не удалось импортировать: {msg}", badFormat:"Неверный формат файла",
+  persistOk:"Хранение на устройстве включено ✅", persistDenied:"Браузер не разрешил постоянное хранение",
+  persistFail:"Не удалось включить: {msg}",
+  diag:"Движок: {engine} · ядер: {threads} · модель {lang}: {model} · соединение: {conn}",
+  diagReady:"готов", diagPreparing:"подготовка", diagLoaded:"загружена",
+  diagCached:"в кэше устройства", diagNotDownloaded:"ещё не скачана", online:"онлайн", offline:"офлайн",
+  storageUsed:"Использовано на устройстве: около {mb} МБ",
+  installHint:"Используйте «Добавить на главный экран» в меню браузера",
+  cacheCleared:"Кэш очищен; модель скачается заново в следующий раз",
+  offlineToast:"Вы офлайн; скачанная модель продолжает работать", onlineToast:"Соединение восстановлено ✅",
+  voiceText:"Текст голоса", mdLangLine:"Язык: {lang} · TinyASR на устройстве"
+}
+};
+let uiLang = "fa";
+try {
+  const fromUrl = new URLSearchParams(location.search).get("ui");
+  const saved = localStorage.getItem("tinyasr-ui-lang");
+  if (UI_LANGS[fromUrl]) { uiLang = fromUrl; localStorage.setItem("tinyasr-ui-lang", fromUrl); }
+  else if (UI_LANGS[saved]) uiLang = saved;
+} catch (e) {}
+const uiLocale = () => UI_LANGS[uiLang].locale;
+const uiNum = n => Number(n).toLocaleString(uiLocale(), { maximumFractionDigits: 1 });
+function t(key, vars) {
+  let s = (UI_STRINGS[uiLang] && UI_STRINGS[uiLang][key]) || UI_STRINGS.fa[key] || key;
+  if (vars) for (const name of Object.keys(vars)) s = s.split("{" + name + "}").join(vars[name]);
+  return s;
+}
+function speechName(code) {
+  try { return new Intl.DisplayNames([uiLang], { type: "language" }).of(code) || LANGS[code].label; }
+  catch (e) { return LANGS[code].label; }
+}
+function applyUiLang(lang, save = true) {
+  if (!UI_LANGS[lang]) lang = "fa";
+  uiLang = lang;
+  if (save) { try { localStorage.setItem("tinyasr-ui-lang", lang); } catch (e) {} }
+  document.documentElement.lang = lang;
+  document.documentElement.dir = UI_LANGS[lang].dir;
+  document.title = t("title");
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.content = t("metaDesc");
+  const set = (id, key) => { const el = $(id); if (el) el.textContent = t(key); };
+  set("h1", "h1"); set("ui-lang-label", "uiLangLabel"); set("lang-label", "speechLang");
+  set("file-label", "chooseFiles"); set("queue-title", "queueTitle");
+  set("cancel-current", "cancelCurrent"); set("cancel-queue", "cancelRest"); set("clear-queue", "clearQueue");
+  set("copy", "copy"); set("share", "share"); set("clear", "clear"); set("cleanup", "cleanup");
+  set("undo", "undo"); set("dl-txt", "dlTxt"); set("dl-srt", "dlSrt"); set("dl-vtt", "dlVtt");
+  set("dl-md", "dlMd"); set("dl-json", "dlJson"); set("dl-audio", "dlAudio");
+  set("segments-summary", "segmentsSummary"); set("replace-btn", "replaceBtn");
+  set("settings-title", "settingsTitle"); set("fontsize-label", "fontSize"); set("theme-label", "theme");
+  set("theme-auto", "themeAuto"); set("theme-dark", "themeDark"); set("theme-light", "themeLight");
+  set("autocopy-label", "autoCopy"); set("autoclean-label", "autoClean");
+  set("normalize-label", "normalize"); set("micgain-label", "micGain"); set("dictionary-label", "dictLabel");
+  set("install-label", "installLabel"); set("install", "installBtn");
+  set("persist-label", "persistLabel"); set("persist", "persistBtn");
+  set("clear-cache-label", "clearCacheLabel"); set("clear-cache", "clearCacheBtn");
+  set("history-title", "historyTitle"); set("export-history", "exportHistory");
+  set("import-label", "importHistory"); set("clear-history", "clearHistory");
+  set("cancel-rec", "cancelRec");
+  $("sub").innerHTML = t("sub");
+  $("note").innerHTML = t("note");
+  $("footer-credit").innerHTML = t("footer");
+  $("find").placeholder = t("findPh"); $("replace").placeholder = t("replacePh");
+  $("dictionary").placeholder = t("dictPh"); $("history-search").placeholder = t("historySearchPh");
+  $("editor").setAttribute("aria-label", t("editorLabel"));
+  $("ui-lang").value = lang;
+  $("ui-lang").setAttribute("aria-label", t("uiLangLabel"));
+  const sel = $("lang"); sel.innerHTML = "";
+  for (const code of Object.keys(LANGS)) {
+    const o = document.createElement("option");
+    o.value = code; o.textContent = speechName(code) + " (" + code + ")";
+    sel.appendChild(o);
+  }
+  sel.value = currentLang;
+  sel.setAttribute("aria-label", t("speechLang"));
+  MODEL = modelFor(currentLang);
+  $("mic").textContent = recording ? t("micStop") : t("micStart");
+  $("pause").textContent = recording && recording.pausedAt ? t("resume") : t("pause");
+  $("edit").textContent = $("editor").hidden ? t("edit") : t("editDone");
+  const back = $("hub-back");
+  if (back) { back.textContent = t("hubBack"); back.href = "../?ui=" + lang; }
+  updateModelButton(); show(); renderHistory(); renderQueue(); renderSegments();
+  updateDiagnostics(); renderStorage();
+  if (statusRender) statusRender();
+  else setStatusKey("statusPreparing");
+}
+
+const LANGS = {
+  fa:{label:"فارسی",pack:"fa",mb:35.8,rtl:true}, en:{label:"انگلیسی",pack:"en-fa",mb:30.1},
+  ar:{label:"عربی",pack:"ar",mb:31.3,rtl:true}, tr:{label:"ترکی",pack:"tr-az",mb:31.3},
+  az:{label:"آذربایجانی",pack:"tr-az",mb:31.3}, ur:{label:"اردو",pack:"hi-mr-ur",mb:31.8,rtl:true},
+  ku:{label:"کردی",pack:"ku",mb:36.8,rtl:true}, ru:{label:"روسی",pack:"en-ru-uk",mb:33.4},
+  uk:{label:"اوکراینی",pack:"en-ru-uk",mb:33.4}, es:{label:"اسپانیایی",pack:"en-es-it-pt",mb:32.2},
+  it:{label:"ایتالیایی",pack:"en-es-it-pt",mb:32.2}, pt:{label:"پرتغالی",pack:"en-es-it-pt",mb:32.2},
+  fr:{label:"فرانسوی",pack:"fr-de",mb:32.3}, de:{label:"آلمانی",pack:"fr-de",mb:32.3},
+  hi:{label:"هندی",pack:"hi-mr-ur",mb:31.8}, id:{label:"اندونزیایی",pack:"id-ms",mb:31.3},
+  ms:{label:"مالایی",pack:"id-ms",mb:31.3}, uz:{label:"ازبکی",pack:"uz",mb:34.2},
+  tg:{label:"تاجیکی",pack:"tg",mb:36.7,rtl:true}, tk:{label:"ترکمنی",pack:"tk",mb:36.8},
+  zh:{label:"چینی",pack:"zh",mb:37.2}, ja:{label:"ژاپنی",pack:"ja",mb:38.8},
+  ko:{label:"کره‌ای",pack:"ko",mb:37.8}
+};
+let currentLang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("tinyasr-lang") || "fa";
+if (!LANGS[currentLang]) currentLang = "fa";
+const modelFor = lang => { const l = LANGS[lang]; return { file:l.pack+".tzf", url:"models/"+l.pack+".tzf.gz", mb:l.mb, label:speechName(lang) }; };
+let MODEL = modelFor(currentLang);
+const threads = self.crossOriginIsolated && typeof SharedArrayBuffer === "function"
+  ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+let worker = null, engineReady = false;
+const loadedModels = new Set(), loadingModels = new Map();
+let recording = null, busyFile = false, queue = [], queueRunning = false, cancelQueueFlag = false, currentQueueItem = null;
+let frozen = [], openW = [], tail = [];
+let editedText = null, segments = [], lastSegEnd = 0, sourceName = "", durationSec = 0, fileProgress = 0;
+let fileDoneResolve = null, wakeLock = null, pcmChunks = [], playerUrl = null, playerBlob = null, undoStack = [], draftTimer = null, cancelRecordingFlag = false;
+const settings = Object.assign({ fontSize: 18, autoCopy: false, autoClean: true, normalize: true, micGain: 1, theme: "auto", dictionary: "" },
+  JSON.parse(localStorage.getItem("tinyasr-settings") || "{}"));
+function saveSettings() { localStorage.setItem("tinyasr-settings", JSON.stringify(settings)); }
+async function keepAwake(on) {
+  try {
+    if (on && navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request("screen");
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+function fmtTime(s) {
+  s = Math.max(0, Math.round(s || 0));
+  return uiNum(Math.floor(s / 60)) + ":" + uiNum(String(s % 60).padStart(2, "0"));
+}
+function currentElapsed() {
+  if (recording) return ((recording.pausedAt || Date.now()) - recording.t0 - (recording.pausedTotal || 0)) / 1000;
+  if (busyFile) return fileProgress * durationSec;
+  return durationSec;
+}
+function resetTranscript(name, dur) {
+  frozen = []; openW = []; tail = []; editedText = null; segments = []; lastSegEnd = 0;
+  sourceName = name || ""; durationSec = dur || 0; fileProgress = 0;
+  $("editor").hidden = true; $("out").hidden = false; $("edit").textContent = t("edit");
+  show(); renderSegments();
+}
+function download(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type: type || "text/plain;charset=utf-8" }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function srtTime(s) {
+  const ms = Math.round((s || 0) * 1000), p = (n, l) => String(n).padStart(l, "0");
+  return p(Math.floor(ms / 3600000), 2) + ":" + p(Math.floor(ms / 60000) % 60, 2) + ":" +
+    p(Math.floor(ms / 1000) % 60, 2) + "," + p(ms % 1000, 3);
+}
+function baseName() {
+  const raw = (sourceName || "tinyasr-transcript").replace(/\.[^.]+$/, "");
+  return raw.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "tinyasr-transcript";
+}
+function applyDictionary(text) {
+  for (const line of String(settings.dictionary || "").split(/\n/)) {
+    const i = line.indexOf("="); if (i < 1) continue;
+    const from = line.slice(0, i).trim(), to = line.slice(i + 1).trim();
+    if (from) text = text.split(from).join(to);
+  }
+  return text;
+}
+function cleanupText(text) {
+  let t = String(text || "").replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ")
+    .replace(/ ([،؛؟!.؟:])/g, "$1").replace(/([،؛؟!.؟:])(?=\S)/g, "$1 ")
+    .replace(/\n{3,}/g, "\n\n").trim();
+  if (LANGS[currentLang].rtl) {
+    t = t.replace(/ي/g, "ی").replace(/ك/g, "ک")
+      .replace(/\b(می|نمی) /g, "$1\u200c")
+      .replace(/ (ها|های|هایی|تر|ترین|ام|ات|اش|مان|تان|شان)(?=[\s،؛؟!.؟:]|$)/g, "\u200c$1");
+  } else {
+    t = t.replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  }
+  return applyDictionary(t);
+}
+function pushUndo() {
+  const text = plainText(); if (!text) return;
+  undoStack.push({ text, segments: JSON.parse(JSON.stringify(segments)), sourceName, durationSec, lang: currentLang });
+  if (undoStack.length > 20) undoStack.shift();
+  $("undo").disabled = false;
+}
+function renderSegments() {
+  const box = $("segments"), wrap = $("segments-box");
+  wrap.hidden = !segments.length; box.innerHTML = "";
+  for (const s of segments) {
+    const b = document.createElement("button"); b.className = "seg";
+    const time = document.createElement("time"); time.textContent = fmtTime(s.start);
+    const span = document.createElement("span"); span.textContent = s.text;
+    b.append(time, span);
+    b.onclick = () => {
+      const p = $("player");
+      if (p.src) { p.currentTime = Math.max(0, s.start); p.play().catch(() => {}); }
+      else toast(t("toastAudioUnavailable"));
+    };
+    box.appendChild(b);
+  }
+}
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const text = plainText();
+    if (text) localStorage.setItem("tinyasr-draft", JSON.stringify({ text, segments, sourceName, durationSec, lang: currentLang, at: Date.now() }));
+    else localStorage.removeItem("tinyasr-draft");
+  }, 400);
+}
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem("tinyasr-history") || "[]"); } catch (e) { return []; }
+}
+function saveHistory() {
+  const text = plainText(); if (!text) return;
+  const items = loadHistory();
+  items.unshift({ id: Date.now(), at: new Date().toISOString(), source: sourceName || t("liveRecording"),
+    duration: Math.round(durationSec || currentElapsed()), text, segments, lang: currentLang, pinned: false });
+  localStorage.setItem("tinyasr-history", JSON.stringify(items.slice(0, 100)));
+  renderHistory();
+}
+function renderHistory() {
+  const box = $("history"), q = ($("history-search").value || "").trim().toLowerCase();
+  const items = loadHistory().filter(it => !q || (it.text + " " + it.source).toLowerCase().includes(q))
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
+  if (!items.length) {
+    box.innerHTML = '<div class="small">' + t("historyEmpty") + '</div>';
+    return;
+  }
+  box.innerHTML = "";
+  for (const it of items) {
+    const d = document.createElement("div"); d.className = "hist";
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = (it.pinned ? "📌 " : "") + new Date(it.at).toLocaleString(uiLocale()) + " · " + it.source + " · " + fmtTime(it.duration) +
+      (it.lang && LANGS[it.lang] ? " · " + speechName(it.lang) : "");
+    const txt = document.createElement("div"); txt.className = "txt"; txt.textContent = it.text;
+    const ops = document.createElement("div"); ops.className = "ops";
+    const open = document.createElement("button"); open.textContent = t("histOpen");
+    open.onclick = () => {
+      if (it.lang && LANGS[it.lang]) setLanguage(it.lang, false);
+      resetTranscript(it.source, it.duration);
+      editedText = it.text; segments = it.segments || []; show(); renderSegments(); window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    const cp = document.createElement("button"); cp.textContent = t("histCopy");
+    cp.onclick = () => navigator.clipboard.writeText(it.text).then(() => toast(t("toastCopied")));
+    const del = document.createElement("button"); del.textContent = t("histDelete");
+    del.onclick = () => {
+      localStorage.setItem("tinyasr-history", JSON.stringify(loadHistory().filter(x => x.id !== it.id)));
+      renderHistory();
+    };
+    const pin = document.createElement("button"); pin.textContent = it.pinned ? t("unpin") : t("pin");
+    pin.onclick = () => {
+      const all = loadHistory(); const x = all.find(y => y.id === it.id);
+      if (x) x.pinned = !x.pinned;
+      localStorage.setItem("tinyasr-history", JSON.stringify(all)); renderHistory();
+    };
+    const ren = document.createElement("button"); ren.textContent = t("rename");
+    ren.onclick = () => {
+      const name = prompt(t("renamePrompt"), it.source); if (!name) return;
+      const all = loadHistory(); const x = all.find(y => y.id === it.id);
+      if (x) x.source = name;
+      localStorage.setItem("tinyasr-history", JSON.stringify(all)); renderHistory();
+    };
+    const dl = document.createElement("button"); dl.textContent = t("histDownload");
+    dl.onclick = () => download((it.source || "tinyasr").replace(/\.[^.]+$/, "") + ".txt", it.text);
+    ops.append(open, cp, pin, ren, dl, del); d.append(meta, txt, ops); box.appendChild(d);
+  }
+}
+
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ": " + r.status); return r.arrayBuffer(); });
+async function gunzip(buf) {
+  const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buf;
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+const pick = name => get("assets/" + name + "-relaxed.wasm").catch(() => null)
+  .then(b => b && WebAssembly.validate(b) ? b : get("assets/" + name + ".wasm"));
+function engineWorker(id) {
+  const src = URL.createObjectURL(new Blob([$("threads-src").textContent, $(id).textContent], { type: "text/javascript" }));
+  const w = new Worker(src);
+  const release = () => URL.revokeObjectURL(src);
+  w.addEventListener("message", release, { once: true });
+  w.addEventListener("error", release, { once: true });
+  return w;
+}
+
+async function boot() {
+  const [wasm, vad, para, mt] = await Promise.all([
+    pick("tinyasr"),
+    get("models/silero_vad.onnx.gz").then(gunzip),
+    get("models/tinypar.tpar.gz").then(gunzip).catch(() => null),
+    threads > 1 ? pick("tinyasr-mt").catch(() => null) : null,
+  ]);
+  worker = engineWorker("worker-src");
+  worker.onmessage = onWorker;
+  worker.onerror = e => setStatusKey("engineError", { msg: e.message || t("unknown") }, "err");
+  worker.postMessage({ type: "init", wasm, vad, para, mt, threads, helper: $("helper-src").textContent },
+    [wasm, vad].concat(para ? [para] : []).concat(mt ? [mt] : []));
+}
+
+function ensureModel(lang = currentLang) {
+  const model = modelFor(lang);
+  if (loadedModels.has(model.file)) return Promise.resolve();
+  if (loadingModels.has(model.file)) return loadingModels.get(model.file);
+  const promise = (async () => {
+    const dl = $("dl"); dl.hidden = false;
+    $("dl-label").textContent = t("dlModelFirst", { lang: model.label });
+    try {
+      const r = await fetch(model.url);
+      if (!r.ok) throw new Error(t("modelDownloadError", { status: r.status }));
+      const total = +r.headers.get("content-length") || model.mb * 1e6;
+      const rd = r.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        parts.push(value); got += value.length;
+        const pct = Math.min(100, got / total * 100);
+        $("dl-bar").style.width = pct + "%";
+        $("dl-num").textContent = t("dlProgress", { got: uiNum(got / 1e6), total: uiNum(total / 1e6), mb: t("mb") });
+      }
+      $("dl-label").textContent = t("dlLoading");
+      $("dl-num").textContent = "";
+      const buf = await gunzip(await new Blob(parts).arrayBuffer());
+      await new Promise((resolve, reject) => {
+        modelWait = { resolve, reject, file: model.file };
+        worker.postMessage({ type: "model", file: model.file, buf }, [buf]);
+      });
+      loadedModels.add(model.file);
+      dl.hidden = true;
+    } catch (err) {
+      dl.hidden = true;
+      throw err;
+    } finally {
+      loadingModels.delete(model.file);
+      updateModelButton(); updateDiagnostics();
+    }
+  })();
+  loadingModels.set(model.file, promise);
+  return promise;
+}
+let modelWait = null;
+function updateModelButton() {
+  const loaded = loadedModels.has(MODEL.file);
+  $("preload").disabled = !engineReady || busyFile || !!recording || loaded;
+  $("preload").textContent = loaded ? t("modelReadyBtn", { lang: MODEL.label }) : t("downloadModel", { lang: MODEL.label, mb: uiNum(MODEL.mb) });
+  $("model-info").textContent = t("modelInfo", { file: MODEL.file, mb: uiNum(MODEL.mb) });
+}
+function setLanguage(lang, announce = true) {
+  if (!LANGS[lang] || recording || busyFile) return;
+  currentLang = lang; MODEL = modelFor(lang);
+  localStorage.setItem("tinyasr-lang", lang);
+  $("lang").value = lang;
+  const dir = LANGS[lang].rtl ? "rtl" : "ltr";
+  $("out").dir = dir; $("editor").dir = dir;
+  updateModelButton(); updateDiagnostics();
+  if (announce) setStatusKey(loadedModels.has(MODEL.file) ? "modelReady" : "langSelected",
+    { lang: MODEL.label }, "ok");
+}
+
+function plainText() {
+  if (editedText !== null) return editedText.trim();
+  const words = frozen.concat(openW, tail);
+  return words.map((w, i) => (i && !w.join ? " " : "") + w.text).join("").trim();
+}
+function show() {
+  const out = $("out");
+  if (editedText !== null) {
+    out.textContent = editedText;
+  } else if (!frozen.length && !openW.length && !tail.length) {
+    out.innerHTML = '<span class="empty">' + t("outEmpty") + '</span>';
+  } else {
+    const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const part = (ws, before) => ws.map((w, i) => ((i || before) && !w.join ? " " : "") + esc(w.text)).join("");
+    out.innerHTML = part(frozen, false)
+      + (openW.length ? part(openW, frozen.length > 0) : "")
+      + (tail.length ? '<span class="tail">' + part(tail, frozen.length + openW.length > 0) + "</span>" : "");
+    out.scrollTop = out.scrollHeight;
+  }
+  const text = plainText(), has = text.length > 0;
+  $("copy").disabled = !has; $("share").disabled = !has; $("clear").disabled = !has && !recording;
+  $("edit").disabled = !has; $("cleanup").disabled = !has;
+  $("dl-txt").disabled = !has; $("dl-srt").disabled = !has; $("dl-vtt").disabled = !has;
+  $("dl-md").disabled = !has; $("dl-json").disabled = !has; $("dl-audio").disabled = !playerBlob;
+  $("replace-btn").disabled = !has; saveDraft();
+  const words = text ? text.split(/\s+/).length : 0;
+  $("stats").textContent = has
+    ? t("statsWords", { words: uiNum(words), chars: uiNum(text.length) }) +
+      (durationSec ? " · " + t("statsDuration", { time: fmtTime(durationSec) }) : "") +
+      (durationSec && words ? " · " + t("statsWpm", { n: uiNum(Math.round(words / (durationSec / 60))) }) : "") +
+      (sourceName ? " · " + sourceName : "")
+    : "";
+}
+function setBusy(b) {
+  $("mic").disabled = b && !recording;
+  $("file").disabled = b; $("filebtn").classList.toggle("disabled", b);
+  $("lang").disabled = b || !!recording;
+  updateModelButton();
+}
+
+function finalizeTranscript() {
+  if (settings.autoClean && plainText()) editedText = cleanupText(plainText());
+  if (segments.length) segments = segments.map(s => ({ ...s, text: cleanupText(s.text) }));
+  show(); renderSegments(); saveHistory();
+  if (settings.autoCopy && plainText()) navigator.clipboard.writeText(plainText()).catch(() => {});
+}
+function onWorker(ev) {
+  const m = ev.data;
+  if (m.type === "ready") {
+    engineReady = true;
+    setBusy(false);
+    setStatusKey("engineReady", { cores: m.threads > 1 ? t("cores", { n: uiNum(m.threads) }) : "", lang: MODEL.label }, "ok");
+    updateDiagnostics();
+  } else if (m.type === "loaded") {
+    if (modelWait) { loadedModels.add(modelWait.file); modelWait.resolve(); modelWait = null; }
+    updateModelButton(); updateDiagnostics();
+    if (!recording && !busyFile) setStatusKey("modelReadyHint", { lang: MODEL.label }, "ok");
+  } else if (m.type === "error") {
+    setStatusKey("errorPrefix", { msg: m.text }, "err");
+    if (modelWait) { modelWait.reject(new Error(m.text)); modelWait = null; }
+    busyFile = false; setBusy(false); keepAwake(false);
+    if (fileDoneResolve) { fileDoneResolve(); fileDoneResolve = null; }
+  } else if (m.type === "events") {
+    if (m.reset) { frozen = []; openW = []; tail = []; }
+    for (const e of m.ev) {
+      if (e.type === "commit") {
+        frozen.push(...e.words); openW = []; tail = [];
+        const t = e.words.map((w, i) => (i && !w.join ? " " : "") + w.text).join("").trim();
+        if (t) {
+          const end = Math.max(lastSegEnd + 0.4, currentElapsed());
+          segments.push({ start: lastSegEnd, end, text: t }); lastSegEnd = end;
+        }
+      }
+      else if (e.type === "replace") { frozen = e.words.slice(); openW = []; tail = []; }
+      else if (e.type === "partial") { openW = e.open; tail = e.tail; }
+    }
+    show(); renderSegments();
+  } else if (m.type === "progress") {
+    fileProgress = m.done;
+    setStatusKey("convertingPct", { pct: uiNum(Math.round(m.done * 100)) });
+  } else if (m.type === "filedone") {
+    busyFile = false; setBusy(false); keepAwake(false); fileProgress = 1;
+    setStatusKey("fileDone", { x: uiNum((1 / m.rtf).toFixed(1)) }, "ok");
+    haptic("medium"); finalizeTranscript();
+    if (fileDoneResolve) { fileDoneResolve(); fileDoneResolve = null; }
+  } else if (m.type === "stopped") {
+    keepAwake(false);
+    if (!busyFile && !cancelRecordingFlag) { setStatusKey("recDone", null, "ok"); finalizeTranscript(); }
+    cancelRecordingFlag = false;
+  }
+}
+
+// ---- microphone: device rate in, 16 kHz mono chunks to the worker (same resampler as the upstream demo) ----
+async function openMic(raw, onChunk) {
+  const stream = await navigator.mediaDevices.getUserMedia(
+    { audio: raw ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : true });
+  const ctx = new AudioContext();
+  const proc = `class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.t=0;this.p=0;this.q=0;this.o=[]}
+process(i){const c=i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);
+for(let j=0;j<n;j++){const a=j>0?c[j-1]:this.p,b=c[j],d=j+1<n?c[j+1]:c[j];x[j]=r>=2?(a+b+d)/3:b}
+let t=this.t;while(t<n-1){const k=Math.floor(t),f=t-k,a=k<0?this.q:x[k];this.o.push(a+(x[k+1]-a)*f);t+=r}
+this.t=t-n;this.p=c[n-1];this.q=x[n-1];
+if(this.o.length>=640){const o=Float32Array.from(this.o);this.o=[];this.port.postMessage(o,[o.buffer])}return true}}
+registerProcessor("p",P)`;
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([proc], { type: "text/javascript" })));
+  const src = ctx.createMediaStreamSource(stream), node = new AudioWorkletNode(ctx, "p");
+  node.port.onmessage = ev => onChunk(ev.data);
+  src.connect(node);
+  if (ctx.state === "suspended") await ctx.resume();
+  return { stream, ctx };
+}
+function closeMic(m) { m.stream.getTracks().forEach(t => t.stop()); m.ctx.close(); }
+function wavBlob(chunks) {
+  const n = chunks.reduce((a, c) => a + c.length, 0), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const c of chunks) for (const x of c) {
+    v.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2;
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+function setPlayer(blob) {
+  if (playerUrl) URL.revokeObjectURL(playerUrl);
+  playerBlob = blob;
+  playerUrl = URL.createObjectURL(blob);
+  $("player").src = playerUrl; $("player").hidden = false; show();
+}
+
+$("mic").onclick = async () => {
+  if (recording) { stopMic(); return; }
+  if (!engineReady || busyFile) return;
+  setBusy(true); $("mic").disabled = true;
+  try {
+    if (!loadedModels.has(MODEL.file)) setStatusKey("firstDownload", { lang: MODEL.label });
+    await ensureModel();
+    resetTranscript(t("liveRecording"), 0); pcmChunks = []; playerBlob = null; $("player").hidden = true;
+    let heard = 0, peak = 0, raw = true;
+    const rec = {};
+    const onChunk = rawX => {
+      if (recording && recording.pausedAt) return;
+      const gain = Number(settings.micGain || 1);
+      const x = gain === 1 ? rawX : Float32Array.from(rawX, v => Math.max(-1, Math.min(1, v * gain)));
+      pcmChunks.push(x.slice());
+      let level = 0;
+      for (const v of x) { peak = Math.max(peak, Math.abs(v)); level = Math.max(level, Math.abs(v)); }
+      $("meter-bar").style.width = Math.min(100, level * 160) + "%";
+      heard += x.length;
+      if (heard >= 2 * 16000 && peak < 0.001 && recording && recording.rec === rec) {
+        if (raw) {  // some setups only deliver sound with the browser's own processing
+          raw = false; heard = 0;
+          closeMic(recording);
+          openMic(false, onChunk).then(m => { if (recording && recording.rec === rec) Object.assign(recording, m); else closeMic(m); })
+            .catch(err => setStatusKey("micError", { msg: err.message }, "err"));
+        } else if (heard < 2 * 16000 + x.length) {
+          setStatusKey("micSilent", null, "err");
+        }
+      }
+      worker.postMessage({ type: "audio", x }, [x.buffer]);
+    };
+    const mic = await openMic(true, onChunk);
+    worker.postMessage({ type: "start", file: MODEL.file, lang: currentLang });
+    recording = Object.assign(mic, { rec, t0: Date.now(), pausedAt: 0, pausedTotal: 0 });
+    $("mic").disabled = false;
+    $("mic").textContent = t("micStop");
+    $("mic").classList.add("on");
+    $("pause").hidden = false; $("pause").textContent = t("pause");
+    $("cancel-rec").hidden = false; $("lang").disabled = true;
+    setStatusKey("listening", null, "live");
+    keepAwake(true);
+    haptic("medium");
+    recording.timer = setInterval(() => {
+      const s = Math.floor(currentElapsed());
+      $("timer").textContent = (recording.pausedAt ? t("timerPaused") : "⏱️ ") + uiNum(Math.floor(s / 60)) + ":" + uiNum(String(s % 60).padStart(2, "0"));
+    }, 500);
+  } catch (err) {
+    setBusy(false);
+    if (err && err.name === "NotAllowedError") setStatusKey("micDenied", null, "err");
+    else setStatusKey("errorPrefix", { msg: err && err.message || err }, "err");
+  }
+};
+function stopMic(cancel = false) {
+  const r = recording; if (!r) return;
+  durationSec = currentElapsed(); recording = null; cancelRecordingFlag = cancel;
+  clearInterval(r.timer); $("timer").textContent = ""; $("meter-bar").style.width = "0";
+  closeMic(r);
+  if (!cancel && pcmChunks.length) setPlayer(wavBlob(pcmChunks));
+  worker.postMessage({ type: "stop" });
+  $("mic").textContent = t("micStart");
+  $("mic").classList.remove("on");
+  $("pause").hidden = true; $("cancel-rec").hidden = true;
+  if (cancel) { resetTranscript("", 0); setStatusKey("recCancelled", null, "ok"); }
+  setBusy(false);
+  haptic("light");
+}
+$("pause").onclick = () => {
+  if (!recording) return;
+  if (recording.pausedAt) {
+    recording.pausedTotal += Date.now() - recording.pausedAt; recording.pausedAt = 0;
+    recording.stream.getAudioTracks().forEach(t => t.enabled = true);
+    $("pause").textContent = t("pause"); setStatusKey("listening", null, "live");
+  } else {
+    recording.pausedAt = Date.now();
+    recording.stream.getAudioTracks().forEach(t => t.enabled = false);
+    $("pause").textContent = t("resume"); $("meter-bar").style.width = "0"; setStatusKey("pausedStatus");
+  }
+};
+$("cancel-rec").onclick = () => stopMic(true);
+
+// ---- file: decode + resample to 16 kHz mono on-device, then the worker transcribes ----
+async function transcribeFile(f) {
+  if (!engineReady || busyFile) return;
+  if (recording) stopMic();
+  busyFile = true; setBusy(true); keepAwake(true);
+  resetTranscript(f.name, 0); setPlayer(f);
+  try {
+    if (f.size > 500e6 && !confirm(t("bigFileConfirm"))) throw new Error(t("cancelled"));
+    if (!loadedModels.has(MODEL.file)) setStatusKey("firstDownload", { lang: MODEL.label });
+    await ensureModel();
+    setStatusKey("readingFile", { name: f.name });
+    const tmp = new AudioContext();
+    const dec = await tmp.decodeAudioData(await f.arrayBuffer());
+    tmp.close(); durationSec = dec.duration; show();
+    if (dec.duration > 3 * 3600 && !confirm(t("longAudioConfirm"))) throw new Error(t("cancelled"));
+    const off = new OfflineAudioContext(1, Math.ceil(dec.duration * 16000), 16000);
+    const s = off.createBufferSource(); s.buffer = dec; s.connect(off.destination); s.start();
+    let x = (await off.startRendering()).getChannelData(0).slice();
+    if (settings.normalize && x.length) {
+      let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
+      if (peak > 0 && peak < 0.89) {
+        const gain = Math.min(4, 0.89 / peak);
+        x = Float32Array.from(x, v => Math.max(-1, Math.min(1, v * gain)));
+      }
+      let a = 0, b = x.length;
+      while (a < b && Math.abs(x[a]) < 0.003) a++;
+      while (b > a && Math.abs(x[b - 1]) < 0.003) b--;
+      a = Math.max(0, a - 3200); b = Math.min(x.length, b + 3200);
+      if (b > a && (a > 0 || b < x.length)) x = x.slice(a, b);
+    }
+    setStatusKey("convertingFile");
+    const done = new Promise(resolve => { fileDoneResolve = resolve; });
+    worker.postMessage({ type: "file", file: MODEL.file, x, lang: currentLang }, [x.buffer]);
+    await done;
+  } catch (err) {
+    busyFile = false; setBusy(false); keepAwake(false);
+    setStatusKey("fileUnreadable", { msg: err && err.message || err }, "err");
+  }
+}
+function renderQueue() {
+  $("queue-card").hidden = !queue.length;
+  const box = $("queue"); box.innerHTML = "";
+  for (const item of queue) {
+    const row = document.createElement("div"); row.className = "queueitem";
+    const name = document.createElement("span"); name.textContent = item.file.name;
+    const st = document.createElement("span"); st.className = "badge"; st.textContent = t("q" + item.status);
+    row.append(name, st); box.appendChild(row);
+  }
+}
+async function transcribeQueue(files) {
+  const items = [...files].map(file => ({ file, status: "Queued" }));
+  queue.push(...items); renderQueue();
+  if (queueRunning) { toast(t("toastQueueAdded")); return; }
+  queueRunning = true; cancelQueueFlag = false;
+  while (queue.some(x => x.status === "Queued")) {
+    if (cancelQueueFlag) {
+      queue.forEach(x => { if (x.status === "Queued") x.status = "Cancelled"; });
+      break;
+    }
+    currentQueueItem = queue.find(x => x.status === "Queued");
+    currentQueueItem.status = "Running"; renderQueue();
+    await transcribeFile(currentQueueItem.file);
+    if (currentQueueItem.status === "Running") currentQueueItem.status = plainText() ? "Done" : "Failed";
+    renderQueue();
+  }
+  queueRunning = false; currentQueueItem = null; renderQueue();
+  if (items.length > 1 && !cancelQueueFlag) toast(t("toastQueueDone"));
+}
+$("cancel-queue").onclick = () => { cancelQueueFlag = true; toast(t("toastCancelRest")); };
+$("clear-queue").onclick = () => {
+  if (queueRunning) { toast(t("toastClearQueueFirst")); return; }
+  queue = []; renderQueue();
+};
+$("cancel-current").onclick = async () => {
+  if (!busyFile || !worker) return;
+  if (currentQueueItem) currentQueueItem.status = "Cancelled";
+  cancelQueueFlag = true;
+  worker.terminate(); worker = null; engineReady = false; loadedModels.clear(); loadingModels.clear();
+  busyFile = false; setBusy(true); keepAwake(false);
+  setStatusKey("convertingCancelled");
+  if (fileDoneResolve) { fileDoneResolve(); fileDoneResolve = null; }
+  try { await boot(); } catch (e) { setStatusKey("engineRestartFail", { msg: e.message }, "err"); }
+  setBusy(false); renderQueue();
+};
+$("file").onchange = () => { const fs = [...$("file").files]; $("file").value = ""; if (fs.length) transcribeQueue(fs); };
+document.addEventListener("dragover", ev => ev.preventDefault());
+document.addEventListener("drop", ev => { ev.preventDefault(); if (ev.dataTransfer.files.length) transcribeQueue(ev.dataTransfer.files); });
+document.addEventListener("paste", ev => {
+  const fs = [...(ev.clipboardData ? ev.clipboardData.files : [])];
+  if (fs.length) transcribeQueue(fs);
+});
+$("preload").onclick = async () => {
+  setBusy(true);
+  try { await ensureModel(); toast(t("toastModelReady", { lang: MODEL.label })); }
+  catch (err) { setStatusKey("modelDownloadFail", { msg: err.message }, "err"); }
+  setBusy(false);
+};
+$("clear").onclick = () => { pushUndo(); resetTranscript("", 0); };
+$("cleanup").onclick = () => {
+  pushUndo(); editedText = cleanupText(plainText());
+  segments = segments.map(s => ({ ...s, text: cleanupText(s.text) }));
+  if (!$("editor").hidden) $("editor").value = editedText;
+  show(); renderSegments(); toast(t("toastCleaned"));
+};
+$("undo").onclick = () => {
+  const u = undoStack.pop(); if (!u) return;
+  setLanguage(u.lang || currentLang, false);
+  resetTranscript(u.sourceName, u.durationSec);
+  editedText = u.text; segments = u.segments || [];
+  $("undo").disabled = !undoStack.length; show(); renderSegments();
+};
+$("edit").onclick = () => {
+  const ed = $("editor"), opening = ed.hidden;
+  if (opening) { ed.value = plainText(); ed.hidden = false; $("out").hidden = true; $("edit").textContent = t("editDone"); ed.focus(); }
+  else { editedText = ed.value; ed.hidden = true; $("out").hidden = false; $("edit").textContent = t("edit"); show(); }
+};
+$("editor").oninput = () => { editedText = $("editor").value; show(); };
+const exportSegments = () => segments.length ? segments
+  : [{ start: 0, end: Math.max(1, durationSec), text: plainText() }];
+$("dl-txt").onclick = () => download(baseName() + ".txt", plainText());
+$("dl-srt").onclick = () => download(baseName() + ".srt",
+  exportSegments().map((s, i) => (i + 1) + "\n" + srtTime(s.start) + " --> " + srtTime(Math.max(s.end, s.start + 0.4)) + "\n" + s.text + "\n").join("\n"),
+  "application/x-subrip;charset=utf-8");
+$("dl-vtt").onclick = () => download(baseName() + ".vtt",
+  "WEBVTT\n\n" + exportSegments().map(s => srtTime(s.start).replace(",", ".") + " --> " +
+    srtTime(Math.max(s.end, s.start + 0.4)).replace(",", ".") + "\n" + s.text + "\n").join("\n"),
+  "text/vtt;charset=utf-8");
+$("dl-md").onclick = () => download(baseName() + ".md",
+  "# " + (sourceName || t("voiceText")) + "\n\n" + plainText() + "\n\n---\n" + t("mdLangLine", { lang: MODEL.label }) + "\n",
+  "text/markdown;charset=utf-8");
+$("dl-json").onclick = () => download(baseName() + ".json", JSON.stringify({
+  source: sourceName, language: currentLang, durationSec, text: plainText(), segments: exportSegments(),
+  createdAt: new Date().toISOString(), engine: "TinyASR on-device"
+}, null, 2), "application/json;charset=utf-8");
+$("dl-audio").onclick = () => {
+  if (!playerBlob) return;
+  const ext = playerBlob.type.includes("wav") ? "wav" : (sourceName.match(/\.([^.]+)$/)?.[1] || "audio");
+  download(baseName() + "." + ext, playerBlob, playerBlob.type || "application/octet-stream");
+};
+$("replace-btn").onclick = () => {
+  const f = $("find").value; if (!f) return;
+  pushUndo();
+  editedText = plainText().split(f).join($("replace").value);
+  if (!$("editor").hidden) $("editor").value = editedText;
+  show(); toast(t("toastReplaced"));
+};
+$("copy").onclick = async () => {
+  const text = plainText(); if (!text) return;
+  try { await navigator.clipboard.writeText(text); toast(t("toastCopied")); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(t("toastCopied")); }
+    catch (e2) { toast(t("toastCopyFail")); }
+    ta.remove();
+  }
+  haptic("light");
+};
+$("share").onclick = async () => {
+  const text = plainText(); if (!text) return;
+  if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} }
+  else $("copy").click();
+};
+
+function applySettings() {
+  $("out").style.fontSize = settings.fontSize + "px";
+  $("editor").style.fontSize = settings.fontSize + "px";
+  $("fontsize").value = settings.fontSize;
+  $("autocopy").checked = !!settings.autoCopy;
+  $("autoclean").checked = !!settings.autoClean;
+  $("normalize").checked = !!settings.normalize;
+  $("micgain").value = settings.micGain || 1;
+  $("dictionary").value = settings.dictionary || "";
+  $("theme").value = settings.theme || "auto";
+  const light = settings.theme === "light" ||
+    (settings.theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
+  document.body.classList.toggle("light", light);
+}
+$("fontsize").oninput = () => { settings.fontSize = +$("fontsize").value; saveSettings(); applySettings(); };
+$("autocopy").onchange = () => { settings.autoCopy = $("autocopy").checked; saveSettings(); };
+$("autoclean").onchange = () => { settings.autoClean = $("autoclean").checked; saveSettings(); };
+$("normalize").onchange = () => { settings.normalize = $("normalize").checked; saveSettings(); };
+$("micgain").oninput = () => { settings.micGain = +$("micgain").value; saveSettings(); };
+$("dictionary").oninput = () => { settings.dictionary = $("dictionary").value; saveSettings(); };
+$("theme").onchange = () => { settings.theme = $("theme").value; saveSettings(); applySettings(); };
+$("lang").onchange = () => setLanguage($("lang").value);
+$("ui-lang").onchange = () => applyUiLang($("ui-lang").value);
+$("history-search").oninput = renderHistory;
+$("export-history").onclick = () => download("tinyasr-history.json",
+  JSON.stringify(loadHistory(), null, 2), "application/json;charset=utf-8");
+$("clear-history").onclick = () => {
+  if (!confirm(t("clearHistoryConfirm"))) return;
+  localStorage.removeItem("tinyasr-history"); renderHistory();
+};
+$("import-history").onchange = async () => {
+  const f = $("import-history").files[0]; $("import-history").value = "";
+  if (!f) return;
+  try {
+    const incoming = JSON.parse(await f.text());
+    if (!Array.isArray(incoming)) throw new Error(t("badFormat"));
+    const byId = new Map(loadHistory().map(x => [x.id, x]));
+    for (const x of incoming) if (x && x.text) byId.set(x.id || Date.now() + Math.random(), x);
+    localStorage.setItem("tinyasr-history", JSON.stringify([...byId.values()].slice(0, 100)));
+    renderHistory(); toast(t("historyImported"));
+  } catch (e) { toast(t("historyImportFail", { msg: e.message })); }
+};
+$("persist").onclick = async () => {
+  try {
+    const ok = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false;
+    toast(ok ? t("persistOk") : t("persistDenied"));
+  } catch (e) { toast(t("persistFail", { msg: e.message })); }
+  updateDiagnostics();
+};
+async function updateDiagnostics() {
+  let cached = false;
+  try { cached = !!(await caches.match(MODEL.url)); } catch (e) {}
+  $("diagnostics").textContent = t("diag", {
+    engine: t(engineReady ? "diagReady" : "diagPreparing"), threads: uiNum(threads),
+    lang: MODEL.label,
+    model: t(loadedModels.has(MODEL.file) ? "diagLoaded" : cached ? "diagCached" : "diagNotDownloaded"),
+    conn: t(navigator.onLine ? "online" : "offline") });
+}
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", ev => {
+  ev.preventDefault(); installPrompt = ev; $("install").disabled = false;
+});
+$("install").onclick = async () => {
+  if (!installPrompt) { toast(t("installHint")); return; }
+  installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $("install").disabled = true;
+};
+$("clear-cache").onclick = async () => {
+  if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k);
+  toast(t("cacheCleared"));
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let storageUsage = 0;
+function renderStorage() {
+  if (storageUsage) $("storage").textContent = t("storageUsed", { mb: uiNum(storageUsage / 1e6) });
+}
+if (navigator.storage && navigator.storage.estimate) {
+  navigator.storage.estimate().then(e => { storageUsage = e.usage || 0; renderStorage(); }).catch(() => {});
+}
+window.addEventListener("offline", () => { toast(t("offlineToast")); updateDiagnostics(); });
+window.addEventListener("online", () => { toast(t("onlineToast")); updateDiagnostics(); });
+document.addEventListener("keydown", ev => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); $("mic").click(); }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); if (!$("dl-txt").disabled) $("dl-txt").click(); }
+});
+window.addEventListener("beforeunload", ev => {
+  if (recording || busyFile) { ev.preventDefault(); ev.returnValue = ""; }
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && (recording || busyFile)) keepAwake(true);
+});
+applySettings(); applyUiLang(uiLang, false); setLanguage(currentLang, false);
+// The hub back-link is injected after this script by hamed-tools build.py;
+// re-apply once the full document is parsed so it gets translated too.
+document.addEventListener("DOMContentLoaded", () => applyUiLang(uiLang, false));
+try {
+  const draft = JSON.parse(localStorage.getItem("tinyasr-draft") || "null");
+  if (draft && draft.text) {
+    if (draft.lang && LANGS[draft.lang]) setLanguage(draft.lang, false);
+    resetTranscript(draft.sourceName || t("draft"), draft.durationSec || 0);
+    editedText = draft.text; segments = draft.segments || [];
+    show(); renderSegments(); toast(t("draftRestored"));
+  }
+} catch (e) {}
+boot().catch(err => setStatusKey("bootFail", { msg: err.message }, "err"));
+</script>
+</body>
+</html>
