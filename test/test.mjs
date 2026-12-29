@@ -49,7 +49,7 @@ assert.ok(body.includes('href="../"'), "voice back link");
 assert.ok(body.includes('pack:"fa"') && body.includes('pack:"en-fa"') && body.includes('id="lang"'), "voice languages");
 assert.ok(body.includes('id="dl-vtt"') && body.includes('id="history-search"') && body.includes('id="pause"'), "voice v3 controls");
 assert.ok(body.includes('id="ui-lang"') && body.includes('"tinyasr-ui-lang"') && body.includes('.get("ui")')
-  && body.includes("Intl.DisplayNames") && body.includes('id="hub-back"'), "voice v4 ui lang + back link");
+  && body.includes("Intl.DisplayNames") && body.includes('id="hub-back"'), "voice v5 ui lang + back link");
 const voiceStrings = Function("return " + body.match(/const UI_STRINGS = (\{[\s\S]*?\n\});/)[1])();
 const voiceBase = Object.keys(voiceStrings.fa).sort();
 assert.ok(["fa","en","ar","tr","ru"].every(l =>
@@ -58,6 +58,7 @@ assert.ok(["fa","en","ar","tr","ru"].every(l =>
 new Function([...body.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1]);
 assert.equal([...body.matchAll(/\b(fa|en|ar|tr|az|ur|ku|ru|uk|es|it|pt|fr|de|hi|id|ms|uz|tg|tk|zh|ja|ko):\{label/g)].length, 23, "23 speech languages");
 assert.ok(!body.includes('/subtitle/'), "no subtitle translator");
+assert.ok(body.includes('class="quicknav"') && ["nav-convert","nav-text","nav-history","nav-settings","model-group","edit-group","export-group"].every(id => body.includes(`id="${id}"`)), "categorized voice UI");
 
 // Voice PWA pieces under /voice/
 r = await req("/voice/manifest.webmanifest");
@@ -68,14 +69,14 @@ assert.equal(manifest.scope, ".");
 r = await req("/voice/sw.js");
 assert.equal(r.status, 200);
 body = await r.text();
-assert.ok(body.includes("/voice/assets/") && body.includes("/voice/models/") && body.includes("hamed-tools-voice-v4"), "sw scoped paths + v4 cache");
+assert.ok(body.includes("/voice/assets/") && body.includes("/voice/models/") && body.includes("hamed-tools-voice-v5"), "sw scoped paths + v5 cache");
 assert.equal(r.headers.get("service-worker-allowed"), "/voice/");
 r = await req("/voice/icon.svg");
 assert.equal(r.status, 200);
 r = await req("/voice/health");
 const voiceHealth = await r.json();
 assert.equal(voiceHealth.app, "tinyasr-fa");
-assert.equal(voiceHealth.version, 4);
+assert.equal(voiceHealth.version, 5);
 assert.deepEqual(voiceHealth.uiLanguages, ["fa","en","ar","tr","ru"]);
 assert.ok(voiceHealth.models.includes("en-fa"));
 
@@ -83,7 +84,7 @@ assert.ok(voiceHealth.models.includes("en-fa"));
 r = await req("/health");
 const health = await r.json();
 assert.equal(health.app, "hamed-tools-fa");
-assert.equal(health.version, 4);
+assert.equal(health.version, 5);
 assert.deepEqual(health.uiLanguages, ["fa","en","ar","tr","ru"]);
 assert.deepEqual(health.tools, { voice: "/voice/" });
 r = await req("/nope");
