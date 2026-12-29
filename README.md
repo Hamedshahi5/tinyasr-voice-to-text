@@ -8,6 +8,8 @@
 
 **ویس‌به‌متن چندزبانه با موتور واقعی TinyASR؛ صدا روی گوشی شما پردازش می‌شود و به سرور فرستاده نمی‌شود.**
 
+<a href="https://hamed-tools-fa.o8jmoayb87zsv-hymnje7vqj.workers.dev"><img src="assets/open-web-app.svg" alt="▶ Open the Web App — ورود به محیط وب پروژه" width="520"></a>
+
 [![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open_the_app-e8b64c?style=for-the-badge&labelColor=0b1220)](https://hamed-tools-fa.o8jmoayb87zsv-hymnje7vqj.workers.dev)
 [![CI](https://github.com/Hamedshahi5/tinyasr-voice-to-text/actions/workflows/ci.yml/badge.svg)](https://github.com/Hamedshahi5/tinyasr-voice-to-text/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
