@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🚀 Live demo
+    url: https://hamed-tools-fa.o8jmoayb87zsv-hymnje7vqj.workers.dev
+    about: Try the app before reporting.
+  - name: 🧠 TinyASR upstream
+    url: https://github.com/dkaraush/tinyasr
+    about: Engine/model issues belong upstream.
