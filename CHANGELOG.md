@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [1.1.0] — 2026-12-29
+
+### Changed
+- Categorized, less cluttered interface (app version 5): sticky quick menu
+  (Convert · Text · History · Settings), collapsible model/edit/export groups,
+  and history/settings/help as collapsible cards with grouped settings.
+- Group titles translated in all five interface languages; offline cache
+  bumped so users get the new layout after one refresh.
+
 ## [1.0.0] — 2026-12-29
 
 ### Added
